@@ -86,3 +86,6 @@ By Milestone 4 Deadline:
 * UI bugs \- overcome by debugging  
 * From experience in CPSC 310 with filtering data with nested queries, we feel the AGGREGATION queries may be more difficult than the others to implement. To address this, Pia and Samin will work together on implementing the functions for this query.
 
+## **5\. AI Statement**
+
+We did not use AI in this assignment.  
