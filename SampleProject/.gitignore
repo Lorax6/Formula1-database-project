@@ -1,21 +1,29 @@
-# Dependency directories
+# Node.js
 node_modules/
+npm-debug.log
+package-lock.json
+
+# Environment variables
+.env
+*.env
 
 # Logs
 *.log
 
-# dotenv environment variable files
-#.env
-
-# IDEs and editors
+# IDEs
 .vscode/
 .idea/
+*.swp
+*.swo
 
-# Mac files
+# OS files
 .DS_Store
-
-# Windows image file caches
 Thumbs.db
-
-# Windows shortcuts
 *.lnk
+
+# Oracle Instant Client
+instantclient*/
+
+# Build output
+dist/
+build/
