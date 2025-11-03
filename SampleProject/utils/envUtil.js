@@ -5,8 +5,21 @@ function loadEnvFile(filePath) {
         const envFile = fs.readFileSync(filePath, 'utf8');
 
         const envVars = envFile.split('\n').reduce((acc, line) => {
-            const [key, value] = line.split('=');
-            acc[key] = value;
+            // Trim whitespace
+            line = line.trim();
+            
+            // Skip empty lines and comments
+            if (!line || line.startsWith('#')) {
+                return acc;
+            }
+            
+            const [key, ...valueParts] = line.split('=');
+            const value = valueParts.join('=').trim(); // Handle values with = in them
+            
+            if (key && value) {
+                acc[key.trim()] = value;
+            }
+            
             return acc;
         }, {});
 
