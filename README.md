@@ -38,9 +38,15 @@ cd SampleProject
 .\local-start.cmd
 ```
 
-### 5. Open the App
+### 5. Initialize the Database
 
-Go to <http://localhost:65535> in your browser.
+Open your browser and go to <http://localhost:65535>
+
+Click the **"Initialize Database"** button to set up the database. This will:
+
+- Drop existing tables (if any)
+- Create all required tables with proper constraints
+- Insert sample data for teams, drivers, races, cars, and more
 
 ---
 

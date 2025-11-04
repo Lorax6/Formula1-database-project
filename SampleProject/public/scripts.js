@@ -32,141 +32,89 @@ async function checkDbConnection() {
         statusElem.textContent = text;
     })
     .catch((error) => {
-        statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
+        statusElem.textContent = 'connection timed out';
     });
 }
 
-// Fetches data from the demotable and displays it.
-async function fetchAndDisplayUsers() {
-    const tableElement = document.getElementById('demotable');
-    const tableBody = tableElement.querySelector('tbody');
-
-    const response = await fetch('/demotable', {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const demotableContent = responseData.data;
-
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
-
-    demotableContent.forEach(user => {
-        const row = tableBody.insertRow();
-        user.forEach((field, index) => {
-            const cell = row.insertCell(index);
-            cell.textContent = field;
+// Initializes the database by executing setup.sql
+async function setupDatabase() {
+    const messageElement = document.getElementById('setupResultMsg');
+    
+    try {
+        const response = await fetch('/setup-db', {
+            method: 'POST'
         });
-    });
-}
 
-// This function resets or initializes the demotable.
-async function resetDemotable() {
-    const response = await fetch("/initiate-demotable", {
-        method: 'POST'
-    });
-    const responseData = await response.json();
+        const responseData = await response.json();
 
-    if (responseData.success) {
-        const messageElement = document.getElementById('resetResultMsg');
-        messageElement.textContent = "demotable initiated successfully!";
-        fetchTableData();
-    } else {
-        alert("Error initiating table!");
+        if (responseData.success) {
+            messageElement.textContent = 'Database initialized successfully!';
+            messageElement.style.color = 'green';
+        } else {
+            messageElement.textContent = 'Database initialization failed: ' + (responseData.message || 'Unknown error');
+            messageElement.style.color = 'red';
+        }
+    } catch (error) {
+        messageElement.textContent = 'Error initializing database: ' + error.message;
+        messageElement.style.color = 'red';
+        console.error(error);
     }
 }
 
-// Inserts new records into the demotable.
-async function insertDemotable(event) {
-    event.preventDefault();
-
-    const idValue = document.getElementById('insertId').value;
-    const nameValue = document.getElementById('insertName').value;
-
-    const response = await fetch('/insert-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            id: idValue,
-            name: nameValue
-        })
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('insertResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Data inserted successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error inserting data!";
-    }
+// Query 1: INSERT
+async function executeQuery1() {
+    // TODO
 }
 
-// Updates names in the demotable.
-async function updateNameDemotable(event) {
-    event.preventDefault();
-
-    const oldNameValue = document.getElementById('updateOldName').value;
-    const newNameValue = document.getElementById('updateNewName').value;
-
-    const response = await fetch('/update-name-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            oldName: oldNameValue,
-            newName: newNameValue
-        })
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('updateNameResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Name updated successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error updating name!";
-    }
+// Query 2: UPDATE
+async function executeQuery2() {
+    // TODO
 }
 
-// Counts rows in the demotable.
-// Modify the function accordingly if using different aggregate functions or procedures.
-async function countDemotable() {
-    const response = await fetch("/count-demotable", {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('countResultMsg');
-
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `The number of tuples in demotable: ${tupleCount}`;
-    } else {
-        alert("Error in count demotable!");
-    }
+// Query 3: DELETE
+async function executeQuery3() {
+    // TODO
 }
 
+// Query 4: SELECT
+async function executeQuery4() {
+    // TODO
+}
 
-// ---------------------------------------------------------------
-// Initializes the webpage functionalities.
-// Add or remove event listeners based on the desired functionalities.
+// Query 5: PROJECTION
+async function executeQuery5() {
+    // TODO
+}
+
+// Query 6: JOIN
+async function executeQuery6() {
+    // TODO
+}
+
+// Query 7: AGGREGATION with GROUP BY
+async function executeQuery7() {
+    // TODO
+}
+
+// Query 8: AGGREGATION with HAVING
+async function executeQuery8() {
+    // TODO
+}
+
+// Query 9: NESTED AGGREGATION with GROUP BY
+async function executeQuery9() {
+    // TODO
+}
+
+// Query 10: DIVISION
+async function executeQuery10() {
+    // TODO
+}
+
 window.onload = function() {
     checkDbConnection();
-    fetchTableData();
-    document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
-    document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
+    document.getElementById("setupDbBtn").addEventListener("click", setupDatabase);
 };
-
 // General function to refresh the displayed table data. 
 // You can invoke this after any table-modifying operation to keep consistency.
 function fetchTableData() {

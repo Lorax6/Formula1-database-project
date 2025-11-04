@@ -14,7 +14,7 @@ const dbConfig = {
     poolTimeout: 60
 };
 
-// initialize connection pool
+// Initialize connection pool
 async function initializeConnectionPool() {
     try {
         await oracledb.createPool(dbConfig);
@@ -24,6 +24,7 @@ async function initializeConnectionPool() {
     }
 }
 
+// Gracefully close the connection pool on application termination
 async function closePoolAndExit() {
     console.log('\nTerminating');
     try {
@@ -43,110 +44,138 @@ process
     .once('SIGINT', closePoolAndExit);
 
 
-// ----------------------------------------------------------
-// Wrapper to manage OracleDB actions, simplifying connection handling.
+// Wrapper to manage OracleDB actions
 async function withOracleDB(action) {
-    let connection;
+    const connection = await oracledb.getConnection();
     try {
-        connection = await oracledb.getConnection(); // Gets a connection from the default pool 
         return await action(connection);
-    } catch (err) {
-        console.error(err);
-        throw err;
     } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.error(err);
-            }
-        }
+        await connection.close().catch(err => console.error(err));
     }
 }
 
-
-// ----------------------------------------------------------
-// Core functions for database operations
-// Modify these functions, especially the SQL queries, based on your project's requirements and design.
+// Tests the OracleDB connection
 async function testOracleConnection() {
-    return await withOracleDB(async (connection) => {
+    try {
+        await withOracleDB(async () => true);
         return true;
-    }).catch(() => {
+    } catch {
         return false;
-    });
+    }
 }
 
-async function fetchDemotableFromDb() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute('SELECT * FROM DEMOTABLE');
-        return result.rows;
-    }).catch(() => {
-        return [];
-    });
+// Initializes the database by executing setup.sql
+async function initializeDatabase() {
+    const fs = require('fs');
+    const path = require('path');
+    
+    try {
+        const sqlScript = fs.readFileSync(path.join(__dirname, 'setup.sql'), 'utf8');
+        
+        return await withOracleDB(async (connection) => {
+            // Parse and execute SQL statements from setup.sql
+            const statements = sqlScript
+                .split(/;\s*[\r\n]+/)
+                .map(stmt => stmt.trim())
+                .filter(stmt => stmt.length > 0);
+            
+            let successCount = 0;
+            let errorCount = 0;
+            
+            for (const statement of statements) {
+                try {
+                    await connection.execute(statement, [], { autoCommit: true });
+                    successCount++;
+                } catch (err) {
+                    errorCount++;
+                    // Suppress expected errors (table doesn't exist during DROP)
+                    if (!err.message.includes('ORA-00942')) {
+                        console.error(`\nError: ${err.message}`);
+                        console.error(`Statement (first 150 chars): ${statement.substring(0, 150)}...\n`);
+                    }
+                }
+            }
+            
+            console.log(`Database initialized: ${successCount} successful, ${errorCount} errors`);
+            return { success: true, message: `Database initialized successfully` };
+        });
+    } catch (err) {
+        console.error('Initialization error:', err.message);
+        return { success: false, message: err.message };
+    }
 }
 
-async function initiateDemotable() {
-    return await withOracleDB(async (connection) => {
-        try {
-            await connection.execute(`DROP TABLE DEMOTABLE`);
-        } catch(err) {
-            console.log('Table might not exist, proceeding to create...');
-        }
-
-        const result = await connection.execute(`
-            CREATE TABLE DEMOTABLE (
-                id NUMBER PRIMARY KEY,
-                name VARCHAR2(20)
-            )
-        `);
-        return true;
-    }).catch(() => {
-        return false;
-    });
+// Query 1: INSERT
+async function query1Insert(params) {
+    // TODO
+    return { success: false, message: "Not yet implemented" };
 }
 
-async function insertDemotable(id, name) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `INSERT INTO DEMOTABLE (id, name) VALUES (:id, :name)`,
-            [id, name],
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
+// Query 2: UPDATE
+async function query2Update(params) {
+    // TODO
+    return { success: false, message: "Not yet implemented" };
 }
 
-async function updateNameDemotable(oldName, newName) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `UPDATE DEMOTABLE SET name=:newName where name=:oldName`,
-            [newName, oldName],
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
+// Query 3: DELETE
+async function query3Delete(params) {
+    // TODO
+    return { success: false, message: "Not yet implemented" };
 }
 
-async function countDemotable() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute('SELECT Count(*) FROM DEMOTABLE');
-        return result.rows[0][0];
-    }).catch(() => {
-        return -1;
-    });
+// Query 4: SELECT
+async function query4Select(params) {
+    // TODO
+    return { success: false, message: "Not yet implemented", data: [] };
+}
+
+// Query 5: PROJECTION
+async function query5Projection(params) {
+    // TODO
+    return { success: false, message: "Not yet implemented", data: [] };
+}
+
+// Query 6: JOIN
+async function query6Join(params) {
+    // TODO
+    return { success: false, message: "Not yet implemented", data: [] };
+}
+
+// Query 7: AGGREGATION with GROUP BY
+async function query7Aggregation() {
+    // TODO
+    return { success: false, message: "Not yet implemented", data: [] };
+}
+
+// Query 8: AGGREGATION with HAVING
+async function query8Having() {
+    // TODO
+    return { success: false, message: "Not yet implemented", data: [] };
+}
+
+// Query 9: NESTED AGGREGATION with GROUP BY
+async function query9NestedAgg() {
+    // TODO
+    return { success: false, message: "Not yet implemented", data: [] };
+}
+
+// Query 10: DIVISION
+async function query10Division() {
+    // TODO
+    return { success: false, message: "Not yet implemented", data: [] };
 }
 
 module.exports = {
     testOracleConnection,
-    fetchDemotableFromDb,
-    initiateDemotable, 
-    insertDemotable, 
-    updateNameDemotable, 
-    countDemotable
+    initializeDatabase,
+    query1Insert,
+    query2Update,
+    query3Delete,
+    query4Select,
+    query5Projection,
+    query6Join,
+    query7Aggregation,
+    query8Having,
+    query9NestedAgg,
+    query10Division
 };
