@@ -6,7 +6,7 @@ const router = express.Router();
 // ----------------------------------------------------------
 // API endpoints
 // Modify or extend these routes based on your project's needs.
-router.get('/check-db-connection', async (res) => {
+router.get('/check-db-connection', async (req, res) => {
     const isConnect = await appService.testOracleConnection();
     if (isConnect) {
         res.send('connected');
@@ -16,7 +16,7 @@ router.get('/check-db-connection', async (res) => {
 });
 
 // Initializes the database using setup.sql
-router.post("/setup-db", async (res) => {
+router.post("/setup-db", async (req, res) => {
     const setupResult = await appService.initializeDatabase();
     if (setupResult.success) {
         res.json({ success: true, message: setupResult.message });
@@ -26,61 +26,61 @@ router.post("/setup-db", async (res) => {
 });
 
 // Query 1: INSERT
-router.post("/query1-insert", async (res) => {
+router.post("/query1-insert", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 1 not yet implemented" });
 });
 
 // Query 2: UPDATE
-router.post("/query2-update", async (res) => {
+router.post("/query2-update", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 2 not yet implemented" });
 });
 
 // Query 3: DELETE
-router.post("/query3-delete", async (res) => {
+router.post("/query3-delete", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 3 not yet implemented" });
 });
 
 // Query 4: SELECT (with AND/OR conditions)
-router.post("/query4-select", async (res) => {
+router.post("/query4-select", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 4 not yet implemented" });
 });
 
 // Query 5: PROJECTION
-router.post("/query5-projection", async (res) => {
+router.post("/query5-projection", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 5 not yet implemented" });
 });
 
 // Query 6: JOIN
-router.post("/query6-join", async (res) => {
+router.post("/query6-join", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 6 not yet implemented" });
 });
 
 // Query 7: AGGREGATION with GROUP BY
-router.get("/query7-aggregation", async (res) => {
+router.get("/query7-aggregation", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 7 not yet implemented" });
 });
 
 // Query 8: AGGREGATION with HAVING
-router.get("/query8-having", async (res) => {
+router.get("/query8-having", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 8 not yet implemented" });
 });
 
 // Query 9: NESTED AGGREGATION with GROUP BY
-router.get("/query9-nested-agg", async (res) => {
+router.get("/query9-nested-agg", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 9 not yet implemented" });
 });
 
 // Query 10: DIVISION
-router.get("/query10-division", async (res) => {
+router.get("/query10-division", async (req, res) => {
     // TODO
     res.json({ success: false, message: "Query 10 not yet implemented" });
 });
