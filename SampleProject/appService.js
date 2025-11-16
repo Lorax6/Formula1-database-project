@@ -106,22 +106,387 @@ async function initializeDatabase() {
 }
 
 // Query 1: INSERT
-async function query1Insert(params) {
-    // TODO
-    return { success: false, message: "Not yet implemented" };
+// create a new team with a placeholder principal
+async function insertTeam(team) {
+    return await withOracleDB(async (connection) => {
+        try {
+            teamresult = await connection.execute(
+                'INSERT INTO Team (TeamName) VALUES (:team)',
+                [team],
+                { autoCommit: true }
+            );
+
+            placeholder = "placeholder name";
+            await connection.execute(
+                'INSERT INTO Employees (Name, TeamName) VALUES (:placeholder, :team)',
+                [placeholder, team],
+                { autoCommit: true }
+            );
+
+            // find auto-assigned employee id for placeholder principal
+            employeeResult = await connection.execute(
+                'SELECT EmployeeID from Employees where TeamName=:team and Name=:placeholder',
+                [team, placeholder],
+                { autoCommit: true }
+            );
+            id = JSON.stringify(employeeResult.rows[0][0]);
+
+            principalresult = await connection.execute(
+                'INSERT INTO Principal (PrincipalID) VALUES (:id)',
+                [id],
+                { autoCommit: true }
+            );
+
+            result = await connection.execute(
+                'UPDATE Team SET PrincipalID=:id where TeamName=:team',
+                [id, team],
+                { autoCommit: true }
+            );
+
+            return result.rowsAffected && result.rowsAffected > 0;
+        } catch(err) {
+            // if team already exists, ignore error and proceed
+            return true;
+        }
+
+    }).catch(() => {
+        return true;
+    });
 }
+
+// create a new expereince years with default rookie status of 0
+async function insertDrivers2(exp) {
+    return await withOracleDB(async (connection) => {
+        try {
+            const result = await connection.execute(
+                'INSERT INTO Drivers2 VALUES (:exp, 0)',
+                [exp],
+                { autoCommit: true }
+            );
+
+            return result.rowsAffected && result.rowsAffected > 0;
+        } catch(err) {
+            // if exp already exists, ignore err and proceed
+            return true;
+        }
+
+    }).catch(() => {
+        return true;
+    });
+}
+
+// create a new drivername with given nationality
+async function insertDrivers4(name, nation) {
+    return await withOracleDB(async (connection) => {
+        try {
+            if (nation == "") {
+                nation = null;
+            }
+            const result = await connection.execute(
+                'INSERT INTO Drivers4 VALUES (:name, :nation)',
+                [name, nation],
+                { autoCommit: true }
+            );
+
+            return result.rowsAffected && result.rowsAffected > 0;
+        } catch(err) {
+            // if drivername already exists, ignore err and proceed
+            return true;
+        }
+
+    }).catch(() => {
+        return true;
+    });
+}
+
+// insert a new driver with given values
+async function insertDrivers3(exp, startdate, enddate, datetype, team, name) {
+    // ensure any empty inputs are handled as nulls
+    if (startdate == ""){
+        startdate = null;
+    }
+    if (enddate == ""){
+        enddate = null;
+    }
+    if (exp == "" && exp != 0){
+        exp = null;
+    }
+
+
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            'INSERT INTO Drivers3 (ExperienceYears, StartDate, EndDate, TeamName, DriverName) VALUES (:exp, TO_DATE(:startdate, :datetype), TO_DATE(:enddate, :datetype), :team, :name)',
+            [exp, startdate, datetype, enddate, datetype, team, name],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => {
+        return false;
+    });
+}
+
 
 // Query 2: UPDATE
-async function query2Update(params) {
-    // TODO
-    return { success: false, message: "Not yet implemented" };
+// update driver's startdate
+async function updateStart(id, newStartDate, datetype) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE Drivers3 SET StartDate=TO_DATE(:newStartDate, :datetype) where DriverID=:id`,
+            [newStartDate, datetype, id],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error updating start", err);
+            return false;
+        });
 }
 
-// Query 3: DELETE
-async function query3Delete(params) {
-    // TODO
-    return { success: false, message: "Not yet implemented" };
+// update driver's enddate
+async function updateEnd(id, newEndDate, datetype) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE Drivers3 SET EndDate=TO_DATE(:newEndDate, :datetype) where DriverID=:id`,
+            [newEndDate, datetype, id],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error updating end ", err);
+            return false;
+        });
 }
+
+// update driver's experienceyears
+async function updateExp(id, newExp) {
+    // create new Exp if needed and update ExperienceYears
+    try {
+        await insertDrivers2(newExp);
+    } catch(err) {
+        // if exp already exists, ignore error and proceed
+    }
+
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE Drivers3 SET ExperienceYears=:newExp where DriverID=:id`,
+            [newExp, id],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error updating exp", err);
+            return false;
+        });
+}
+
+// update drivers team
+async function updateTeam(id, newTeam) {
+    // create new team if needed and update TeamName
+    try {
+        await insertTeam(newTeam);
+    } catch(err) {
+        // if team already exists, ignore error and proceed
+    }
+
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE Drivers3 SET TeamName=:newTeam where DriverID=:id`,
+            [newTeam, id],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error updating team", err);
+            return false;
+        });
+}
+
+// update driver's name
+async function updateName(id, newName) {
+    return await withOracleDB(async (connection) => {
+        // due to Oracle limitations, must update both Drivers4 and Drivers3
+        // find old name and nationality
+        oldNameResult = await connection.execute(
+                'SELECT DriverName from Drivers3 where DriverID=:id',
+                [id],
+                { autoCommit: true }
+            );
+        oldName = oldNameResult.rows[0][0];
+
+        nationalityResult = await connection.execute(
+            `SELECT Nationality from Drivers4 where DriverName=:oldName`,
+            [oldName],
+            { autoCommit: true }
+        );
+        nationality = nationalityResult.rows[0][0];
+        
+        // simulate updating primary key of DriverName by creating a new row
+        driver4result = await connection.execute(
+            `INSERT INTO Drivers4 VALUES (:newName, :nationality)`,
+            [newName, nationality],
+            { autoCommit: true }
+        );    
+
+        // update Drivers3 to new name
+        const result = await connection.execute(
+            `UPDATE Drivers3 SET DriverName=:newName where DriverID=:id`,
+            [newName, id],
+            { autoCommit: true }
+        );
+
+        // delete the old DriverName row
+        await connection.execute(
+            `DELETE FROM Drivers4 WHERE DriverName=:oldName`,
+            [oldName],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch((err) => {
+            console.log("error updating name ", err);
+            return false;
+        });
+}
+
+// update driver values based on user input (do nothing is input is empty)
+async function updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate, datetype) {
+    try {
+        // check to ensure input is not null and update accordingly
+        if (newStartDate != "" && newStartDate != null) {
+            await updateStart(id, newStartDate, datetype);
+        }
+        if (newEndDate != "" && newEndDate != null) {
+            await updateEnd(id, newEndDate, datetype);
+        }
+        if (newExp !="" || newExp == 0){
+            await updateExp(id, newExp);
+        }
+        if (newTeam != "" && newTeam != null){
+            await updateTeam(id, newTeam);
+        }
+        if (newName != "" && newName != null) {
+            await updateName(id, newName);
+        }
+        return true;
+    } catch(err) {
+        console.log("Error ", err);
+        return false;
+    }
+}
+
+
+// Query 3: DELETE
+// delete all drivers with given StartDate
+async function deleteStart(startdate, datetype) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Drivers3 where StartDate=TO_DATE(:startdate, :datetype)`,
+            [startdate, datetype],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error deleting start", err);
+            return false;
+        });
+}
+
+// delete all drivers with given EndDate
+async function deleteEnd(enddate, datetype) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Drivers3 where EndDate=TO_DATE(:enddate, :datetype)`,
+            [enddate, datetype],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error deleting end ", err);
+            return false;
+        });
+}
+
+// delete all drivers with given ExperienceYears
+async function deleteExp(exp) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Drivers3 where ExperienceYears=:exp`,
+            [exp],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error deleting exp ", err);
+            return false;
+        });
+}
+
+// delete all drivers with given Team
+async function deleteTeam(team) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Drivers3 where TeamName=:team`,
+            [exp],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error deleting team ", err);
+            return false;
+        });
+}
+
+// delete all drivers with given Name and associated nationality
+async function deleteName(name) {
+    return await withOracleDB(async (connection) => {
+        // deleting from Drivers4 will cascade to delete in Drivers3
+        const result = await connection.execute(
+            `DELETE FROM Drivers4 where DriverName=:name`,
+            [name],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch(() => {
+            console.log("error deleting name ", err);
+            return false;
+        });
+}
+
+// delete all drivers matching input (do nothing if input is empty)
+async function deleteVals(id, name, team, exp, startDate, endDate, datetype) {
+    try {
+        // check to ensure input is not null and delete accordingly
+        if (startDate != "" && startDate != null) {
+            await deleteStart(startDate, datetype);
+        }
+        if (endDate != "" && endDate != null) {
+            await deleteEnd(endDate, datetype);
+        }
+        if (exp !="" || exp == 0){
+            await deleteExp(id, exp);
+        }
+        if (team != "" && team != null){
+            await deleteTeam(team);
+        }
+        if (name != "" && name != null) {
+            await deleteName(name);
+        }
+        return true;
+    } catch(err) {
+        return false;
+    }
+}
+
 
 // Query 4: SELECT
 async function query4Select(params) {

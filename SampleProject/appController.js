@@ -26,21 +26,39 @@ router.post("/setup-db", async (req, res) => {
 });
 
 // Query 1: INSERT
-router.post("/query1-insert", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 1 not yet implemented" });
+router.post("/insert-driver", async (req, res) => {
+    const { exp, startdate, enddate, datetype, team, name, nation} = req.body;
+    await appService.insertTeam(team);
+    await appService.insertDrivers2(exp);
+    await appService.insertDrivers4(name, nation);
+    const insertResult = await appService.insertDrivers3(exp, startdate, enddate, datetype, team, name);
+    if (insertResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
 });
 
 // Query 2: UPDATE
-router.post("/query2-update", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 2 not yet implemented" });
+router.post("/update-vals", async (req, res) => {
+    const { id, newName, newTeam, newExp, newStartDate, newEndDate, datetype } = req.body;
+    const updateResult = await appService.updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate, datetype);
+    if (updateResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
 });
 
 // Query 3: DELETE
-router.post("/query3-delete", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 3 not yet implemented" });
+router.post("/delete-vals", async (req, res) => {
+    const { id, name, team, exp, startDate, endDate, datetype } = req.body;
+    const updateResult = await appService.deleteVals(id, name, team, exp, startDate, endDate, datetype);
+    if (updateResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
 });
 
 // Query 4: SELECT (with AND/OR conditions)
