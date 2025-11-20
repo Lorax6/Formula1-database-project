@@ -12,7 +12,10 @@
 </head>
 <body>
     <h1>Formula 1 Database Application</h1>
-
+        <div>
+            <img id="loadingGif" src="loading.gif" alt="loading..." />
+            <span id="dbStatus" style="display:none;"></span>
+        </div>
     <!-- Database Connection Status -->
     <!-- <h2>Database Connection Status: 
         <span id="dbStatus">Checking...</span>
@@ -20,22 +23,28 @@
     </h2>
 
     <br><hr><br>
-
+    
     // Initialize Database Section  -->
-    <h2 class="init">Initialize Database</h2>
+    <h2>Initialize Database</h2>
     <p>Click the button below to create all F1 database tables and populate them with sample data from setup.sql</p>
-    <button id="setupDbBtn">Initialize Database</button> <br>
+    <button class="init-btn" id="setupDbBtn">Initialize Database</button> <br>
     <div id="setupResultMsg"></div>
 
     <div class="action-card insert-driver">
         <h2>Insert Driver</h2>
-        <input type="text" id="insertName" placeholder="Driver Name (mandatory)">
-        <input type="text" id="insertTeam" placeholder="Team Name (mandatory)">
-        <input type="number" id="insertExp" placeholder="Experience Years (optional)">
-        <input type="text" id="insertStartDate" placeholder="Start Date MM-DD-YYYY (optional)">
-        <input type="text" id="insertEndDate" placeholder="End Date MM-DD-YYYY (optional)">
-        <input type="text" id="insertNation" placeholder="Nationality (optional)">
-        <button id="insertBtn">Insert</button>
+        <input type="text" id="driverName" placeholder="Driver Name (mandatory)" required/>
+
+        <input type="text" id="team" placeholder="Team Name (mandatory)" required/>
+
+        <input type="number" id="expYears" placeholder="Experience Years (optional)"/>
+
+        <input type="text" id="startDate" placeholder="Start Date MM-DD-YYYY (optional)"/>
+
+        <input type="text" id="endDate" placeholder="End Date MM-DD-YYYY (optional)"/>
+
+        <input type="text" id="nationality" placeholder="Nationality (optional)"/>
+
+        <button id="insertBtn" onclick="executeInsertQuery()">Insert</button>
     </div>    
     <br><hr><br>
 
