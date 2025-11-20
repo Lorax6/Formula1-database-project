@@ -201,12 +201,26 @@ input::placeholder, textarea::placeholder {
     align-items: center;
 }
 
-.update-card {
+/* .update-card {
     border-left: 5px solid orange;
 }
 
 .delete-card {
     border-left: 5px solid red;
+} */
+
+.delete-driver {
+    border-left: 5px solid;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.update-driver {
+    border-left: 5px solid;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .action-card h2 {
@@ -220,3 +234,8 @@ input::placeholder, textarea::placeholder {
     width: 350px;
 }
 
+.cards {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
