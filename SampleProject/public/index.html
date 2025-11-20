@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
-    <!-- <link rel="stylesheet" href="styles.css">   -->
+    <link rel="stylesheet" href="styles.css">  
 
     <title>Formula 1 Database Application</title>
 </head>
@@ -14,19 +14,29 @@
     <h1>Formula 1 Database Application</h1>
 
     <!-- Database Connection Status -->
-    <h2>Database Connection Status: 
+    <!-- <h2>Database Connection Status: 
         <span id="dbStatus">Checking...</span>
         <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading..." style="display: inline;">
     </h2>
 
     <br><hr><br>
 
-    <!-- Initialize Database Section -->
-    <h2>Initialize Database</h2>
+    // Initialize Database Section  -->
+    <h2 class="init">Initialize Database</h2>
     <p>Click the button below to create all F1 database tables and populate them with sample data from setup.sql</p>
     <button id="setupDbBtn">Initialize Database</button> <br>
     <div id="setupResultMsg"></div>
 
+    <div class="action-card insert-driver">
+        <h2>Insert Driver</h2>
+        <input type="text" id="insertName" placeholder="Driver Name (mandatory)">
+        <input type="text" id="insertTeam" placeholder="Team Name (mandatory)">
+        <input type="number" id="insertExp" placeholder="Experience Years (optional)">
+        <input type="text" id="insertStartDate" placeholder="Start Date MM-DD-YYYY (optional)">
+        <input type="text" id="insertEndDate" placeholder="End Date MM-DD-YYYY (optional)">
+        <input type="text" id="insertNation" placeholder="Nationality (optional)">
+        <button id="insertBtn">Insert</button>
+    </div>    
     <br><hr><br>
 
     <script src="scripts.js"></script>
