@@ -18,16 +18,16 @@ async function checkDbConnection() {
     const statusElem = document.getElementById('dbStatus');
     const loadingGifElem = document.getElementById('loadingGif');
 
-    const response = await fetch('/check-db-connection', {
+    const response = await fetch('http://localhost:65534/check-db-connection', {
         method: "GET"
     });
 
-    // Hide the loading GIF once the response is received.
-    loadingGifElem.style.display = 'none';
-    // Display the statusElem's text in the placeholder.
-    statusElem.style.display = 'inline';
+    //Hide the loading GIF once the response is received.
 
+    loadingGifElem.style.display = 'none';
+    statusElem.style.display = 'inline';
     response.text()
+
     .then((text) => {
         statusElem.textContent = text;
     })
@@ -62,8 +62,42 @@ async function setupDatabase() {
 }
 
 // Query 1: INSERT
-async function executeQuery1() {
-    // TODO
+async function executeInsertQuery() {
+
+    const driverName = document.getElementById("driverName").value;
+    const teamName = document.getElementById("team").value;
+    const experienceYears = document.getElementById("expYears").value;
+    const startDate = document.getElementById("startDate").value;
+    const endDate = document.getElementById("endDate").value;
+    const nationality = document.getElementById("nationality").value;
+
+    const driverDetails = {
+        name: driverName,
+        team: teamName,
+        exp: experienceYears || null,
+        startdate: startDate || null,
+        enddate: endDate || null,
+        datetype: 'MM-DD-YYYY',
+        nation: nationality || null
+    };
+
+    try {
+        const response = await fetch("http://localhost:65534/insert-driver", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(driverDetails) 
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            alert("Driver inserted successfully!");
+        } else {
+            alert("Failed to insert driver.");
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Error connecting to server.");
+    }
 }
 
 // Query 2: UPDATE
