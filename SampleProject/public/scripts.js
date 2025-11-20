@@ -15,8 +15,8 @@
 
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
-    const statusElem = document.getElementById('dbStatus');
-    const loadingGifElem = document.getElementById('loadingGif');
+    // const statusElem = document.getElementById('dbStatus');
+    // const loadingGifElem = document.getElementById('loadingGif');
 
     const response = await fetch('http://localhost:65534/check-db-connection', {
         method: "GET"
@@ -24,8 +24,8 @@ async function checkDbConnection() {
 
     //Hide the loading GIF once the response is received.
 
-    loadingGifElem.style.display = 'none';
-    statusElem.style.display = 'inline';
+    // loadingGifElem.style.display = 'none';
+    // statusElem.style.display = 'inline';
     response.text()
 
     .then((text) => {
@@ -101,13 +101,68 @@ async function executeInsertQuery() {
 }
 
 // Query 2: UPDATE
-async function executeQuery2() {
-    // TODO
+async function executeUpdateQuery() {
+    const id = document.getElementById('updateId').value;
+    const newName = document.getElementById('updateName').value;
+    const newTeam = document.getElementById('updateTeam').value;
+    const newExp = document.getElementById('updateExp').value;
+    const newStartDate = document.getElementById('updateStartDate').value;
+    const newEndDate = document.getElementById('updateEndDate').value;
+    const datetype = document.getElementById('updateDatetype').value || 'MM-DD-YYYY';
+
+    if (!id) {
+        alert('Driver ID is mandatory for update');
+        return;
+    }
+
+    const response = await fetch('/update-vals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, newName, newTeam, newExp, newStartDate, newEndDate, datetype })
+    });
+
+    const data = await response.json();
+    const msg = document.getElementById('updateMessage');
+    if (data.success) {
+        msg.textContent = "Driver updated successfully!";
+        msg.style.color = "green";
+        loadDriversTable();
+    } else {
+        msg.textContent = "Update failed.";
+        msg.style.color = "red";
+    }
 }
 
 // Query 3: DELETE
-async function executeQuery3() {
-    // TODO
+async function executeDeleteQuery3() {
+    const id = document.getElementById('deleteId').value;
+
+    const name = document.getElementById('deleteName').value;
+    const team = document.getElementById('deleteTeam').value;
+
+    const exp = document.getElementById('deleteExp').value;
+
+    const startDate = document.getElementById('deleteStartDate').value;
+    const endDate = document.getElementById('deleteEndDate').value;
+
+    const datetype = document.getElementById('deleteDate').value || 'MM-DD-YYYY';
+
+    const response = await fetch('/delete-vals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name, team, exp, startDate, endDate, datetype })
+    });
+
+    const data = await response.json();
+    const msg = document.getElementById('deleteMessage');
+    if (data.success) {
+        msg.textContent = "Driver deleted successfully!";
+        msg.style.color = "green";
+        loadDriversTable();
+    } else {
+        msg.textContent = "Delete failed.";
+        msg.style.color = "red";
+    }
 }
 
 // Query 4: SELECT
@@ -149,6 +204,8 @@ window.onload = function() {
     checkDbConnection();
     document.getElementById("setupDbBtn").addEventListener("click", setupDatabase);
 };
+
+
 // General function to refresh the displayed table data. 
 // You can invoke this after any table-modifying operation to keep consistency.
 function fetchTableData() {
