@@ -521,21 +521,75 @@ async function deleteVals(id, name, team, exp, startDate, endDate, datetype) {
 
 
 // Query 4: SELECT
+// search for employees using AND/OR conditions on multiple attributes
 async function query4Select(params) {
-    // TODO
-    return { success: false, message: "Not yet implemented", data: [] };
+    return await withOracleDB(async (connection) => {
+        let whereClauses = [];
+        let bindParams = {};
+        
+        if (params.name) {
+            whereClauses.push("Name LIKE :name");
+            bindParams.name = `%${params.name}%`;
+        }
+        if (params.dept) {
+            whereClauses.push("Dept = :dept");
+            bindParams.dept = params.dept;
+        }
+        if (params.teamName) {
+            whereClauses.push("TeamName = :teamName");
+            bindParams.teamName = params.teamName;
+        }
+        
+        const operator = params.operator && params.operator.toUpperCase() === 'OR' ? ' OR ' : ' AND ';
+        const whereClause = whereClauses.length > 0 ? `WHERE ${whereClauses.join(operator)}` : '';
+        
+        const result = await connection.execute(
+            `SELECT EmployeeID, Name, Dept, Pay, StartDate, EndDate, TeamName 
+             FROM Employees ${whereClause}`,
+            bindParams
+        );
+        
+        return { success: true, data: result.rows };
+    }).catch(err => ({ success: false, message: err.message }));
 }
 
 // Query 5: PROJECTION
+// display selected attributes from employees table
 async function query5Projection(params) {
-    // TODO
-    return { success: false, message: "Not yet implemented", data: [] };
+    return await withOracleDB(async (connection) => {
+        const validAttributes = ['EmployeeID', 'Name', 'Dept', 'Pay', 'StartDate', 'EndDate', 'TeamName'];
+        const selectedAttrs = params.attributes.filter(attr => validAttributes.includes(attr));
+        
+        if (selectedAttrs.length === 0) {
+            return { success: false, message: "No valid attributes selected", data: [] };
+        }
+        
+        const selectClause = selectedAttrs.join(', ');
+        
+        const result = await connection.execute(
+            `SELECT ${selectClause} FROM Employees`
+        );
+        
+        return { success: true, data: result.rows };
+    }).catch(err => ({ success: false, message: err.message, data: [] }));
 }
 
 // Query 6: JOIN
+// join drivers, races, and competition data to find driver race history
 async function query6Join(params) {
-    // TODO
-    return { success: false, message: "Not yet implemented", data: [] };
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT d.DriverName, r.RaceName, r.RaceDate, r.RaceType, r.TrackName, 
+                    c.TotalRaceTime, c.FastestLapTime
+             FROM Drivers3 d
+             JOIN CompetesIn c ON d.DriverID = c.DriverID
+             JOIN Race1 r ON c.RaceName = r.RaceName AND c.RaceDate = r.RaceDate AND c.TrackName = r.TrackName
+             WHERE d.DriverName = :driverName`,
+            { driverName: params.driverName }
+        );
+        
+        return { success: true, data: result.rows };
+    }).catch(err => ({ success: false, message: err.message, data: [] }));
 }
 
 // Query 7: AGGREGATION with GROUP BY

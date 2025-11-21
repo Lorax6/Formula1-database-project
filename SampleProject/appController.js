@@ -63,20 +63,32 @@ router.post("/delete-vals", async (req, res) => {
 
 // Query 4: SELECT (with AND/OR conditions)
 router.post("/query4-select", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 4 not yet implemented" });
+    const result = await appService.query4Select(req.body);
+    if (result.success) {
+        res.json({ success: true, data: result.data });
+    } else {
+        res.status(500).json({ success: false, message: result.message });
+    }
 });
 
 // Query 5: PROJECTION
 router.post("/query5-projection", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 5 not yet implemented" });
+    const result = await appService.query5Projection(req.body);
+    if (result.success) {
+        res.json({ success: true, data: result.data });
+    } else {
+        res.status(500).json({ success: false, message: result.message });
+    }
 });
 
 // Query 6: JOIN
 router.post("/query6-join", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 6 not yet implemented" });
+    const result = await appService.query6Join(req.body);
+    if (result.success) {
+        res.json({ success: true, data: result.data });
+    } else {
+        res.status(500).json({ success: false, message: result.message });
+    }
 });
 
 // Query 7: AGGREGATION with GROUP BY
