@@ -221,7 +221,8 @@ async function insertDrivers3(exp, startdate, enddate, datetype, team, name) {
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
+    }).catch((err) => {
+        console.log("error inserting driver ", err);
         return false;
     });
 }
@@ -239,7 +240,6 @@ async function updateStart(id, newStartDate, datetype) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch(() => {
-            console.log("error updating start", err);
             return false;
         });
 }
@@ -247,15 +247,14 @@ async function updateStart(id, newStartDate, datetype) {
 // update driver's enddate
 async function updateEnd(id, newEndDate, datetype) {
     return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
+        await connection.execute(
             `UPDATE Drivers3 SET EndDate=TO_DATE(:newEndDate, :datetype) where DriverID=:id`,
             [newEndDate, datetype, id],
             { autoCommit: true }
         );
 
-        return result.rowsAffected && result.rowsAffected > 0;
+        return result.rowsAffected && result.rowsAffected;
         }).catch(() => {
-            console.log("error updating end ", err);
             return false;
         });
 }
@@ -270,15 +269,14 @@ async function updateExp(id, newExp) {
     }
 
     return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
+        await connection.execute(
             `UPDATE Drivers3 SET ExperienceYears=:newExp where DriverID=:id`,
             [newExp, id],
             { autoCommit: true }
         );
 
-        return result.rowsAffected && result.rowsAffected > 0;
+        return result.rowsAffected && result.rowsAffected;
         }).catch(() => {
-            console.log("error updating exp", err);
             return false;
         });
 }
@@ -301,7 +299,6 @@ async function updateTeam(id, newTeam) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch(() => {
-            console.log("error updating team", err);
             return false;
         });
 }
@@ -310,43 +307,83 @@ async function updateTeam(id, newTeam) {
 async function updateName(id, newName) {
     return await withOracleDB(async (connection) => {
         // due to Oracle limitations, must update both Drivers4 and Drivers3
-        // find old name and nationality
+        // NOTE currently does not delete the old drivername
+        // pro: prevents issue of cascading deletes if multiple driverid share the same name and only 1 is being updated
+        // con: wastes space in database if many name updates occur
+        result = null;
+        
+        // find current name of driver
         oldNameResult = await connection.execute(
-                'SELECT DriverName from Drivers3 where DriverID=:id',
-                [id],
-                { autoCommit: true }
-            );
+            'SELECT DriverName from Drivers3 where DriverID=:id',
+            [id],
+            { autoCommit: true }
+        );
         oldName = oldNameResult.rows[0][0];
 
-        nationalityResult = await connection.execute(
-            `SELECT Nationality from Drivers4 where DriverName=:oldName`,
-            [oldName],
-            { autoCommit: true }
-        );
-        nationality = nationalityResult.rows[0][0];
+        if (oldName == newName) {
+            // no change necessary
+            return true;
+        } else {
+            // find if the name is already in use
+            nameAlreadyExists = await connection.execute(
+                'SELECT * from Drivers4 where DriverName=:newName', 
+                [newName],
+                { autoCommit: true}
+            );
+
+
+            if (nameAlreadyExists.rows.length >= 1) {
+                // use the existing newName information
+                // note this will overwrite the current nationality and replace it with whatever the newName driver's nationality was
+                
+                // update Drivers3 to new name
+                result = await connection.execute(
+                    `UPDATE Drivers3 SET DriverName=:newName where DriverID=:id`,
+                    [newName, id],
+                    { autoCommit: true }
+                );
+
+                // // delete the old DriverName row
+                // await connection.execute(
+                //     `DELETE FROM Drivers4 WHERE DriverName=:oldName`,
+                //     [oldName],
+                //     { autoCommit: true }
+                // );
+            } else {
+                // newName is not in use already and will need to be created
+                // find the current nationality
+                nationalityResult = await connection.execute(
+                    `SELECT Nationality from Drivers4 where DriverName=:oldName`,
+                    [oldName],
+                    { autoCommit: true }
+                );
+                nationality = nationalityResult.rows[0][0];
+                
+                // simulate updating primary key of DriverName by creating a new row
+                driver4result = await connection.execute(
+                    `INSERT INTO Drivers4 VALUES (:newName, :nationality)`,
+                    [newName, nationality],
+                    { autoCommit: true }
+                );    
+
+                // update Drivers3 to new name
+                result = await connection.execute(
+                    `UPDATE Drivers3 SET DriverName=:newName where DriverID=:id`,
+                    [newName, id],
+                    { autoCommit: true }
+                );
+
+                // // delete the old DriverName row
+                // await connection.execute(
+                //     `DELETE FROM Drivers4 WHERE DriverName=:oldName`,
+                //     [oldName],
+                //     { autoCommit: true }
+                // );
+            }
+        }
         
-        // simulate updating primary key of DriverName by creating a new row
-        driver4result = await connection.execute(
-            `INSERT INTO Drivers4 VALUES (:newName, :nationality)`,
-            [newName, nationality],
-            { autoCommit: true }
-        );    
-
-        // update Drivers3 to new name
-        const result = await connection.execute(
-            `UPDATE Drivers3 SET DriverName=:newName where DriverID=:id`,
-            [newName, id],
-            { autoCommit: true }
-        );
-
-        // delete the old DriverName row
-        await connection.execute(
-            `DELETE FROM Drivers4 WHERE DriverName=:oldName`,
-            [oldName],
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
+        
+        return result.rowsAffected && result.rowsAffected;
         }).catch((err) => {
             console.log("error updating name ", err);
             return false;
@@ -392,7 +429,6 @@ async function deleteStart(startdate, datetype) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch(() => {
-            console.log("error deleting start", err);
             return false;
         });
 }
@@ -408,7 +444,6 @@ async function deleteEnd(enddate, datetype) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch(() => {
-            console.log("error deleting end ", err);
             return false;
         });
 }
@@ -424,7 +459,6 @@ async function deleteExp(exp) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch(() => {
-            console.log("error deleting exp ", err);
             return false;
         });
 }
@@ -440,7 +474,6 @@ async function deleteTeam(team) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch(() => {
-            console.log("error deleting team ", err);
             return false;
         });
 }
@@ -457,7 +490,6 @@ async function deleteName(name) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch(() => {
-            console.log("error deleting name ", err);
             return false;
         });
 }

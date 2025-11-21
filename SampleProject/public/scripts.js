@@ -82,7 +82,7 @@ async function executeInsertQuery() {
     };
 
     try {
-        const response = await fetch("http://localhost:65534/insert-driver", {
+        const response = await fetch("/insert-driver", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(driverDetails) 
