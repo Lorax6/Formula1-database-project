@@ -418,7 +418,23 @@ async function updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate
 
 
 // Query 3: DELETE
-// delete all drivers with given StartDate
+// delete all drivers with given id
+async function deleteID(id) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Drivers3 where DriverID=:id`,
+            [id],
+            { autoCommit: true }
+        );
+
+        return result.rowsAffected && result.rowsAffected > 0;
+        }).catch((err) => {
+            console.log("error deleting exp ", err);
+            return false;
+        });
+}
+
+// delete all drivers with given startdate
 async function deleteStart(startdate, datetype) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -428,12 +444,13 @@ async function deleteStart(startdate, datetype) {
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-        }).catch(() => {
+        }).catch((err) => {
+            console.log("error deleting start", err);
             return false;
         });
 }
 
-// delete all drivers with given EndDate
+// delete all drivers with given enddate
 async function deleteEnd(enddate, datetype) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -443,12 +460,13 @@ async function deleteEnd(enddate, datetype) {
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-        }).catch(() => {
+        }).catch((err) => {
+            console.log("error deleting end ", err);
             return false;
         });
 }
 
-// delete all drivers with given ExperienceYears
+// delete all drivers with given experience years
 async function deleteExp(exp) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -458,27 +476,29 @@ async function deleteExp(exp) {
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-        }).catch(() => {
+        }).catch((err) => {
+            console.log("error deleting exp ", err);
             return false;
         });
 }
 
-// delete all drivers with given Team
+// delete all drivers with given team
 async function deleteTeam(team) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `DELETE FROM Drivers3 where TeamName=:team`,
-            [exp],
+            [team],
             { autoCommit: true }
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-        }).catch(() => {
+        }).catch((err) => {
+            console.log("error deleting team ", err);
             return false;
         });
 }
 
-// delete all drivers with given Name and associated nationality
+// delete all drivers with given name
 async function deleteName(name) {
     return await withOracleDB(async (connection) => {
         // deleting from Drivers4 will cascade to delete in Drivers3
@@ -489,15 +509,20 @@ async function deleteName(name) {
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-        }).catch(() => {
+        }).catch((err) => {
+            console.log("error deleting name ", err);
             return false;
         });
 }
+
 
 // delete all drivers matching input (do nothing if input is empty)
 async function deleteVals(id, name, team, exp, startDate, endDate, datetype) {
     try {
         // check to ensure input is not null and delete accordingly
+        if (id != "" && id != null) {
+            await deleteID(id);
+        }
         if (startDate != "" && startDate != null) {
             await deleteStart(startDate, datetype);
         }
@@ -593,15 +618,28 @@ async function query6Join(params) {
 }
 
 // Query 7: AGGREGATION with GROUP BY
-async function query7Aggregation() {
-    // TODO
-    return { success: false, message: "Not yet implemented", data: [] };
+// finds the number of drivers on each team
+async function countDrivers() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute('SELECT Count(DriverID), TeamName FROM Drivers3 GROUP BY TeamName');
+        return result.rows;
+    }).catch(() => {
+        return -1;
+    });
 }
 
 // Query 8: AGGREGATION with HAVING
-async function query8Having() {
-    // TODO
-    return { success: false, message: "Not yet implemented", data: [] };
+// finds the average salary for employees (excluding Executive employees) on a team
+// for all teams with avg sponsor funding of more than 5 million
+async function avgSponsorSalary() {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(`CREATE VIEW normalEmployees AS SELECT * FROM Employees WHERE Dept<>'Executive'`)
+        const result = await connection.execute('SELECT AVG(Pay), AVG(Fund.Amount), Fund.TeamName FROM normalEmployees JOIN Fund ON normalEmployees.TeamName=Fund.TeamName GROUP BY Fund.TeamName HAVING AVG(Fund.Amount)>=5000000');
+        await connection.execute('DROP VIEW normalEmployees');
+        return result.rows;
+    }).catch(() => {
+        return -1;
+    });
 }
 
 // Query 9: NESTED AGGREGATION with GROUP BY
@@ -628,8 +666,8 @@ module.exports = {
     query4Select,
     query5Projection,
     query6Join,
-    query7Aggregation,
-    query8Having,
+    countDrivers,
+    avgSponsorSalary,
     query9NestedAgg,
     query10Division
 };

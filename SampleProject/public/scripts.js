@@ -134,7 +134,8 @@ async function executeUpdateQuery() {
 }
 
 // Query 3: DELETE
-async function executeDeleteQuery3() {
+async function executeDeleteQuery() {
+    console.log("Inside deletquery");
     const id = document.getElementById('deleteId').value;
 
     const name = document.getElementById('deleteName').value;
@@ -145,7 +146,7 @@ async function executeDeleteQuery3() {
     const startDate = document.getElementById('deleteStartDate').value;
     const endDate = document.getElementById('deleteEndDate').value;
 
-    const datetype = document.getElementById('deleteDate').value || 'MM-DD-YYYY';
+    const datetype = document.getElementById('deleteDatetype').value || 'MM-DD-YYYY';
 
     const response = await fetch('/delete-vals', {
         method: 'POST',

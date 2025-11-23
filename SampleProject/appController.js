@@ -92,15 +92,35 @@ router.post("/query6-join", async (req, res) => {
 });
 
 // Query 7: AGGREGATION with GROUP BY
-router.get("/query7-aggregation", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 7 not yet implemented" });
+router.get('/count-drivers', async (req, res) => {
+    const outputTable = await appService.countDrivers();
+    if (outputTable.length >= 0) {
+        res.json({ 
+            success: true,  
+            count: outputTable
+        });
+    } else {
+        res.status(500).json({ 
+            success: false, 
+            count: outputTable
+        });
+    }
 });
 
 // Query 8: AGGREGATION with HAVING
-router.get("/query8-having", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 8 not yet implemented" });
+router.get('/avg-sponsor-salary', async (req, res) => {
+    const outputTable = await appService.avgSponsorSalary();
+    if (outputTable.length >= 0) {
+        res.json({ 
+            success: true,  
+            count: outputTable
+        });
+    } else {
+        res.status(500).json({ 
+            success: false, 
+            count: outputTable
+        });
+    }
 });
 
 // Query 9: NESTED AGGREGATION with GROUP BY
