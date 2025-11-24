@@ -643,15 +643,49 @@ async function avgSponsorSalary() {
 }
 
 // Query 9: NESTED AGGREGATION with GROUP BY
+// For each team, calculate total sponsorship funding and count sponsors,
+// then show teams where sponsor count exceeds the database average.
 async function query9NestedAgg() {
-    // TODO
-    return { success: false, message: "Not yet implemented", data: [] };
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT t.TeamName, SUM(f.Amount) as TotalFunding, COUNT(f.SponsorID) as SponsorCount
+             FROM Team t
+             LEFT JOIN Fund f ON t.TeamName = f.TeamName
+             GROUP BY t.TeamName
+             HAVING COUNT(f.SponsorID) > (
+                 SELECT AVG(sponsor_count)
+                 FROM (
+                     SELECT COUNT(SponsorID) as sponsor_count
+                     FROM Fund
+                     GROUP BY TeamName
+                 )
+             )
+             ORDER BY t.TeamName`
+        );
+        
+        return { success: true, data: result.rows };
+    }).catch(err => ({ success: false, message: err.message, data: [] }));
 }
 
 // Query 10: DIVISION
+// Find all reserve drivers that participated in every race type
 async function query10Division() {
-    // TODO
-    return { success: false, message: "Not yet implemented", data: [] };
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT DISTINCT rd.ReserveDriverID
+             FROM Reserve rd
+             JOIN CompetesIn c ON rd.ReserveDriverID = c.DriverID
+             JOIN Race1 r ON c.RaceName = r.RaceName AND c.RaceDate = r.RaceDate AND c.TrackName = r.TrackName
+             GROUP BY rd.ReserveDriverID
+             HAVING COUNT(DISTINCT r.RaceType) = (
+                 SELECT COUNT(DISTINCT RaceType)
+                 FROM Race2
+             )
+             ORDER BY rd.ReserveDriverID`
+        );
+        
+        return { success: true, data: result.rows };
+    }).catch(err => ({ success: false, message: err.message, data: [] }));
 }
 
 module.exports = {

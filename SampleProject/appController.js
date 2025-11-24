@@ -125,14 +125,22 @@ router.get('/avg-sponsor-salary', async (req, res) => {
 
 // Query 9: NESTED AGGREGATION with GROUP BY
 router.get("/query9-nested-agg", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 9 not yet implemented" });
+    const result = await appService.query9NestedAgg();
+    if (result.success) {
+        res.json({ success: true, data: result.data });
+    } else {
+        res.status(500).json({ success: false, message: result.message });
+    }
 });
 
 // Query 10: DIVISION
 router.get("/query10-division", async (req, res) => {
-    // TODO
-    res.json({ success: false, message: "Query 10 not yet implemented" });
+    const result = await appService.query10Division();
+    if (result.success) {
+        res.json({ success: true, data: result.data });
+    } else {
+        res.status(500).json({ success: false, message: result.message });
+    }
 });
 
 module.exports = router;
