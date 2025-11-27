@@ -419,12 +419,78 @@ async function executeQuery7() {
 
 // Query 8: AGGREGATION with HAVING
 async function executeQuery8() {
-    // TODO
+    try {
+        const response = await fetch("/avg-sponsor-salary", {
+            method: "GET"
+        });
+
+        const result = await response.json();
+        const table = document.getElementById("avgSponsorTable");
+        const tbody = table.querySelector("tbody");
+
+        tbody.innerHTML = '';
+
+        if (result.success && result.data.length > 0) {
+            table.style.display = "table";
+
+            // Assuming result.data rows are: [avgPay, avgFund, teamName]
+            result.data.forEach(rowData => {
+                const row = tbody.insertRow();
+
+                const cellTeam = row.insertCell(0);
+                cellTeam.textContent = rowData[2]; // TeamName
+
+                const cellAvgPay = row.insertCell(1);
+                cellAvgPay.textContent = rowData[0]; // Avg(Pay)
+
+                const cellAvgFund = row.insertCell(2);
+                cellAvgFund.textContent = rowData[1]; // Avg(Fund.Amount)
+            });
+        } else {
+            table.style.display = "table";
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 3;
+            cell.textContent = "No data found";
+        }
+    } catch (err) {
+        alert("Error fetching aggregation data: " + err.message);
+    }
 }
 
 // Query 9: NESTED AGGREGATION with GROUP BY
 async function executeQuery9() {
-    // TODO
+    fetch("/query9-nested-agg", { method: "GET" })
+        .then(response => response.json())
+        .then(result => {
+            const table = document.getElementById("nestedAggTable");
+            const tbody = table.querySelector("tbody");
+            tbody.innerHTML = '';
+
+            if (result.success && result.data.length > 0) {
+                table.style.display = "table";
+
+                // rowData = [TeamName, TotalFunding, SponsorCount]
+                result.data.forEach(rowData => {
+                    const row = tbody.insertRow();
+                    const cellTeam = row.insertCell(0);
+                    cellTeam.textContent = rowData[0]; // TeamName
+                    const cellTotalFunding = row.insertCell(1);
+                    cellTotalFunding.textContent = rowData[1]; // TotalFunding
+                    const cellSponsorCount = row.insertCell(2);
+                    cellSponsorCount.textContent = rowData[2]; // SponsorCount
+                });
+            } else {
+                table.style.display = "table";
+                const row = tbody.insertRow();
+                const cell = row.insertCell(0);
+                cell.colSpan = 3;
+                cell.textContent = "No teams found";
+            }
+        })
+        .catch(err => {
+            alert("Error fetching nested aggregation data: " + err.message);
+    });
 }
 
 // Query 10: DIVISION
