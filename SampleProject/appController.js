@@ -51,10 +51,18 @@ router.post("/update-vals", async (req, res) => {
 });
 
 // Query 3: DELETE
-router.post("/delete-vals", async (req, res) => {
-    const { id, name, team, exp, startDate, endDate, datetype } = req.body;
-    const updateResult = await appService.deleteVals(id, name, team, exp, startDate, endDate, datetype);
-    if (updateResult) {
+router.post("/delete-driver", async (req, res) => {
+//    const { id, name, team, exp, startDate, endDate, datetype } = req.body;
+    // const updateResult = await appService.deleteVals(id, name, team, exp, startDate, endDate, datetype);
+    const { id } = req.body;
+
+   if (!id) {
+        return res.status(400).json({ success: false, message: "Missing ID" });
+    }
+
+    const result = await appService.deleteById(id);
+
+    if (result) {
         res.json({ success: true });
     } else {
         res.status(500).json({ success: false });
