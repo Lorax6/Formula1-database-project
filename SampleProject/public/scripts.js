@@ -281,17 +281,140 @@ async function executeQuery4() {
 
 // Query 5: PROJECTION
 async function executeQuery5() {
-    // TODO
+    const checkboxes = document.querySelectorAll(".proj-attr:checked");
+    const selectedAttrs = Array.from(checkboxes).map(cb => cb.value);
+
+    if (selectedAttrs.length === 0) {
+        alert("Please select at least one attribute to display!");
+        return;
+    }
+
+    const payload = { attributes: selectedAttrs };
+
+    try {
+        const response = await fetch("/query5-projection", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        const table = document.getElementById("projectionTable");
+        const thead = table.querySelector("thead");
+        const tbody = table.querySelector("tbody");
+
+        thead.innerHTML = '';
+        tbody.innerHTML = ''; // need to clear previous result
+
+        if (result.success && result.data.length > 0) {
+            const headerRow = thead.insertRow();
+            selectedAttrs.forEach(attr => {
+                const th = document.createElement("th");
+                th.textContent = attr;
+                headerRow.appendChild(th);
+            });
+
+            result.data.forEach(row => {
+                const tr = tbody.insertRow();
+                row.forEach(cellValue => {
+                    const td = tr.insertCell();
+                    td.textContent = cellValue;
+                });
+            });
+
+            table.style.display = "table";
+        } else {
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = selectedAttrs.length;
+            cell.textContent = "No employees found";
+            table.style.display = "table";
+        }
+    } catch (err) {
+        alert("Error fetching projection data: " + err.message);
+    }
 }
+
 
 // Query 6: JOIN
 async function executeQuery6() {
-    // TODO
+   const driverName = document.getElementById("joinDriverName").value;
+    if (!driverName) {
+        alert("Please enter a driver name");
+        return;
+    }
+
+    try {
+        const response = await fetch("/query6-join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ driverName })
+        });
+
+        const result = await response.json();
+        const table = document.getElementById("joinTable");
+        const tbody = table.querySelector("tbody");
+
+        tbody.innerHTML = '';
+
+        if (result.success && result.data.length > 0) {
+            table.style.display = "table";
+
+            result.data.forEach(rowData => {
+                const row = tbody.insertRow();
+                rowData.forEach((cellData, i) => {
+                    const cell = row.insertCell(i);
+                    cell.textContent = cellData;
+                });
+            });
+        } else {
+            table.style.display = "table";
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 7;
+            cell.textContent = "No data found for this driver";
+        }
+    } catch (err) {
+        alert("Error fetching join data: " + err.message);
+    }
 }
 
 // Query 7: AGGREGATION with GROUP BY
 async function executeQuery7() {
-    // TODO
+    try {
+        const response = await fetch("/query7-aggregation", {
+            method: "GET"
+        });
+
+        const result = await response.json();
+        const table = document.getElementById("groupByTable");
+        const tbody = table.querySelector("tbody");
+
+        tbody.innerHTML = '';
+
+        if (result.success && result.data.length > 0) {
+            table.style.display = "table";
+
+            result.data.forEach(rowData => {
+                const row = tbody.insertRow();
+                
+                // rowData[1] is TeamName, rowData[0] is Count(DriverID)
+                const cellTeam = row.insertCell(0);
+                cellTeam.textContent = rowData[1];
+
+                const cellCount = row.insertCell(1);
+                cellCount.textContent = rowData[0];
+            });
+        } else {
+            table.style.display = "table";
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 2;
+            cell.textContent = "No data found";
+        }
+    } catch (err) {
+        alert("Error fetching aggregation data: " + err.message);
+    }
 }
 
 // Query 8: AGGREGATION with HAVING
@@ -322,7 +445,7 @@ function fetchTableData() {
 window.onload = () => {
     checkDbConnection();
     document.getElementById("setupDbBtn").addEventListener("click", setupDatabase);
-    fetchAndDisplayDrivers();
+    //fetchAndDisplayDrivers();
 };
 
 
