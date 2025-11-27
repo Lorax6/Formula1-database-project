@@ -101,7 +101,7 @@
             <input type="text" id="updateStartDate" placeholder="New Start Date MM-DD-YYYY (optional)">
 
             <input type="text" id="updateEndDate" placeholder="New End Date MM-DD-YYYY (optional)">
-            <input type="text" id="updateDatetype" placeholder="Date Type MM-DD-YYYY (optional)">
+            <!-- <input type="text" id="updateDatetype" placeholder="Date Type MM-DD-YYYY (optional)"> -->
 
             <button id="updateBtn" onclick="executeUpdateQuery()">Update</button>
         </div>
@@ -119,11 +119,48 @@
             <input type="text" id="deleteStartDate" placeholder="Start Date MM-DD-YYYY (optional)">
             <input type="text" id="deleteEndDate" placeholder="End Date MM-DD-YYYY (optional)">
 
-            <input type="text" id="deleteDatetype" placeholder="Date Type MM-DD-YYYY (optional)">
+            <!-- <input type="text" id="deleteDatetype" placeholder="Date Type MM-DD-YYYY (optional)"> -->
 
-            <button id="deleteBtn" onclick="executeDeleteQuery()">Delete</button>
-            <!-- <p id="deleteMessage"></p> -->
+            <button id="deleteBtn" onclick="deleteDriverById()">Delete</button>
+            <p id="deleteMessage"></p>
         </div>
+
+        <div class="action-card query-employees">
+            <h2>Search Employees</h2>
+
+            <input type="text" id="employeeName" placeholder="Employee Name (optional)"/>
+
+           
+            <input type="text" id="employeeDept" placeholder="Department (optional)"/>
+            <input type="text" id="employeeTeam" placeholder="Team Name (optional)"/>
+            
+            <label for="employeeOperator">Combine conditions with:</label>
+            <select id="employeeOperator">
+                <option value="AND" selected>AND</option>
+                <option value="OR">OR</option>
+            </select>
+
+            <button onclick="fetchAndDisplayEmployees()">Search</button>
+        </div>
+            <!-- Results table -->
+        <div id="employeeResults">
+                <!-- Filled dynamically by JS -->
+            <table id="employeeTable" style="display:none; border:1px solid #ccc; margin-top:10px;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Dept</th>
+                        <th>Pay</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Team</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
     </div>
     <br><hr><br>
 
