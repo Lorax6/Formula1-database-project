@@ -61,8 +61,54 @@ async function fetchAndDisplayDrivers() {
             cell.textContent = field;
         });
     });
-
 }
+
+
+async function fetchAndDisplayEmployees() {
+    const name = document.getElementById("employeeName").value;
+    const dept = document.getElementById("employeeDept").value;
+    const teamName = document.getElementById("employeeTeam").value;
+    const operator = document.getElementById("employeeOperator").value;
+
+    const payload = { name, dept, teamName, operator };
+
+    try {
+        const response = await fetch("/query4-select", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        const table = document.getElementById("employeeTable");
+        const tbody = table.querySelector("tbody");
+
+        tbody.innerHTML = '';
+
+        if (result.success && result.data.length > 0) {
+        
+            table.style.display = "table";
+            alert("Employee found!"); 
+
+            result.data.forEach(emp => {
+                const row = tbody.insertRow();
+                emp.forEach((field, index) => {
+                    const cell = row.insertCell(index);
+                    cell.textContent = field;
+                });
+            });
+        } else {
+            table.style.display = "table";
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 7;
+            cell.textContent = "No employees found";
+        }
+    } catch (err) {
+        alert("Error fetching employees: " + err.message);
+    }
+}
+
 // Initializes the database by executing setup.sql
 async function setupDatabase() {
     const messageElement = document.getElementById('setupResultMsg');
@@ -151,54 +197,87 @@ async function executeUpdateQuery() {
     });
 
     const data = await response.json();
-    const msg = document.getElementById('updateMessage');
+   // const msg = document.getElementById('updateMessage');
     if (data.success) {
-        msg.textContent = "Driver updated successfully!";
-        msg.style.color = "green";
+        alert("Driver updated successfully!");
         fetchAndDisplayDrivers();
     } else {
-        msg.textContent = "Update failed.";
-        msg.style.color = "red";
+        // msg.textContent = 
+        alert("Update failed.");
+        // msg.style.color = "red";
     }
 }
 
 // Query 3: DELETE
-async function executeDeleteQuery() {
-    console.log("Inside deletquery");
+async function deleteDriverById() {
     const id = document.getElementById('deleteId').value;
+   // const messageElement = document.getElementById('deleteMessage');
 
-    const name = document.getElementById('deleteName').value;
-    const team = document.getElementById('deleteTeam').value;
+    try {
+        const response = await fetch('/delete-driver', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
 
-    const exp = document.getElementById('deleteExp').value;
+        const data = await response.json();
 
-    const startDate = document.getElementById('deleteStartDate').value;
-    const endDate = document.getElementById('deleteEndDate').value;
+        if (data.success) {
+            alert("Driver deleted successfully!");
+            messageElement.style.color = "green";
+            fetchAndDisplayDrivers();
+        } else {
+            alert("Delete failed.");
+            messageElement.style.color = "red";
+        }
+    } catch (error) {
+        messageElement.textContent = "Error: " + error.message;
+        messageElement.style.color = "red";
+    }
+ 
+}
 
-    const datetype = document.getElementById('deleteDatetype').value || 'MM-DD-YYYY';
 
-    const response = await fetch('/delete-vals', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, name, team, exp, startDate, endDate, datetype })
-    });
+//QUERY 5 : SELECT
+async function executeQuery4() {
+    const name = document.getElementById("empName").value;
+    const dept = document.getElementById("empDept").value;
+    const teamName = document.getElementById("empTeam").value;
+    const operator = document.getElementById("empOperator").value;
 
-    const data = await response.json();
-    const msg = document.getElementById('deleteMessage');
-    if (data.success) {
-        msg.textContent = "Driver deleted successfully!";
-        msg.style.color = "green";
-        fetchAndDisplayDrivers();
-    } else {
-        msg.textContent = "Delete failed.";
-        msg.style.color = "red";
+    const payload = { name, dept, teamName, operator };
+
+    try {
+        const response = await fetch("/query4-select", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        const tableBody = document.querySelector("#employeeTable tbody");
+        tableBody.innerHTML = ''; // clear previous rows
+
+        if (result.success && result.data.length > 0) {
+            result.data.forEach(emp => {
+                const row = tableBody.insertRow();
+                emp.forEach((field, index) => {
+                    const cell = row.insertCell(index);
+                    cell.textContent = field;
+                });
+            });
+        } else {
+            const row = tableBody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 7;
+            cell.textContent = "No employees found";
+        }
+    } catch (err) {
+        alert("Error fetching employees: " + err.message);
     }
 }
 
-// Query 4: SELECT
-async function executeQuery4() {
-    // TODO
-}
 
 // Query 5: PROJECTION
 async function executeQuery5() {
@@ -236,12 +315,14 @@ window.onload = function() {
 };
 
 
-
 function fetchTableData() {
     fetchAndDisplayDrivers();
 }
 
 window.onload = () => {
+    checkDbConnection();
+    document.getElementById("setupDbBtn").addEventListener("click", setupDatabase);
     fetchAndDisplayDrivers();
 };
+
 
