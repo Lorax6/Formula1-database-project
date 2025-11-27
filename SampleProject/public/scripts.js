@@ -433,7 +433,7 @@ async function executeQuery8() {
         if (result.success && result.data.length > 0) {
             table.style.display = "table";
 
-            // Assuming result.data rows are: [avgPay, avgFund, teamName]
+            //  rows = [avgPay, avgFund, teamName]
             result.data.forEach(rowData => {
                 const row = tbody.insertRow();
 
@@ -441,10 +441,10 @@ async function executeQuery8() {
                 cellTeam.textContent = rowData[2]; // TeamName
 
                 const cellAvgPay = row.insertCell(1);
-                cellAvgPay.textContent = rowData[0]; // Avg(Pay)
+                cellAvgPay.textContent = rowData[0]; // avgpay
 
                 const cellAvgFund = row.insertCell(2);
-                cellAvgFund.textContent = rowData[1]; // Avg(Fund.Amount)
+                cellAvgFund.textContent = rowData[1]; // avg func
             });
         } else {
             table.style.display = "table";
@@ -495,7 +495,36 @@ async function executeQuery9() {
 
 // Query 10: DIVISION
 async function executeQuery10() {
-    // TODO
+    try {
+        const response = await fetch("/query10-division", {
+            method: "GET"
+        });
+
+        const result = await response.json();
+        const table = document.getElementById("divisionTable");
+        const tbody = table.querySelector("tbody");
+
+        tbody.innerHTML = "";
+
+        if (result.success && result.data.length > 0) {
+            table.style.display = "table";
+
+            result.data.forEach(rowData => {
+                const row = tbody.insertRow();
+                const cell = row.insertCell(0);
+                cell.textContent = rowData[0];   // ReserveDriverID
+            });
+        } else {
+            table.style.display = "table";
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 1;
+            cell.textContent = "No reserve drivers participated in ALL race types.";
+        }
+
+    } catch (err) {
+        alert("Error fetching division data: " + err.message);
+    }
 }
 
 window.onload = function() {

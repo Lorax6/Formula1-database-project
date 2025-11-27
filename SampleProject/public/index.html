@@ -27,7 +27,7 @@
     // Initialize Database Section  -->
     <h2>Initialize Database</h2>
     <p>Click the button below to create all F1 database tables and populate them with sample data from setup.sql</p>
-    <button class="init-btn" id="setupDbBtn">Initialize Database</button> <br>
+    <button class="init-btn" id="setupDbBtn" onclick=setupDatabase()>Initialize Database</button> <br>
     <div id="setupResultMsg"></div>
 
     <!-- <br><hr><br>
@@ -252,7 +252,19 @@
             </thead>
             <tbody></tbody>
         </table>
+        <div class="action-card division-query">
+            <h2>Find all Drivers in ALL Races (Division)</h2>
+            <button onclick="executeQuery10()">Show Drivers</button>
+        </div>
 
+        <table id="divisionTable" border="1" style="display:none; margin-top:10px;">
+            <thead>
+                <tr>
+                    <th>Reserve Driver ID</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     </div>
     <br><hr><br>
 
