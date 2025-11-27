@@ -179,7 +179,11 @@ input::placeholder, textarea::placeholder {
     padding: 20px;
     margin: 20px auto;
     transition: transform 0.2s, box-shadow 0.2s;
-    width: 400px;
+    width: 350px;
+    border-left: 5px solid;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .action-card:hover {
@@ -202,20 +206,6 @@ input::placeholder, textarea::placeholder {
     border-left: 5px solid red;
 } */
 
-.delete-driver {
-    border-left: 5px solid;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.update-driver {
-    border-left: 5px solid;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
 .action-card h2 {
     margin-top: 0;
     margin-bottom: 15px;
@@ -224,7 +214,7 @@ input::placeholder, textarea::placeholder {
 .action-card input,
 .action-card button {
     margin-bottom: 10px;
-    width: 350px;
+    width: 300px;
 }
 
 .cards {
