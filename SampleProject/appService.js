@@ -255,7 +255,7 @@ async function updateEnd(id, newEndDate, datetype) {
     return await withOracleDB(async (connection) => {
         await connection.execute(
             `UPDATE Drivers3 SET EndDate=TO_DATE(:newEndDate, :datetype) where DriverID=:id`,
-            [newEndDate, datetype, id],
+            { newEndDate, datetype, id},
             { autoCommit: true }
         );
 
@@ -425,11 +425,11 @@ async function updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate
 
 // Query 3: DELETE
 // delete all drivers with given id
-async function deleteID(id) {
+async function deleteById(id) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `DELETE FROM Drivers3 where DriverID=:id`,
-            [id],
+             [ id ],
             { autoCommit: true }
         );
 
@@ -477,7 +477,7 @@ async function deleteExp(exp) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `DELETE FROM Drivers3 where ExperienceYears=:exp`,
-            [exp],
+            { exp },
             { autoCommit: true }
         );
 
@@ -535,7 +535,7 @@ async function deleteVals(id, name, team, exp, startDate, endDate, datetype) {
         if (endDate != "" && endDate != null) {
             await deleteEnd(endDate, datetype);
         }
-        if (exp !="" || exp == 0){
+        if (exp !="" || exp == null){
             await deleteExp(id, exp);
         }
         if (team != "" && team != null){
@@ -715,7 +715,7 @@ module.exports = {
     insertDrivers4,
     insertDrivers3, 
     updateVals,
-    deleteVals,
+    deleteById,
     query4Select,
     query5Projection,
     query6Join,
