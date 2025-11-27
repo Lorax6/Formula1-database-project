@@ -131,12 +131,12 @@ router.get('/avg-sponsor-salary', async (req, res) => {
     if (outputTable.length >= 0) {
         res.json({ 
             success: true,  
-            count: outputTable
+            data: outputTable
         });
     } else {
         res.status(500).json({ 
             success: false, 
-            count: outputTable
+            data: []
         });
     }
 });
