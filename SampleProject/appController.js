@@ -101,7 +101,7 @@ router.post("/query5-projection", async (req, res) => {
 
 // Query 6: JOIN
 router.post("/query6-join", async (req, res) => {
-    const result = await appService.query6Join(req.body);
+    const result = await appService.query6Join(req.body);   
     if (result.success) {
         res.json({ success: true, data: result.data });
     } else {
@@ -110,17 +110,17 @@ router.post("/query6-join", async (req, res) => {
 });
 
 // Query 7: AGGREGATION with GROUP BY
-router.get('/count-drivers', async (req, res) => {
+router.get('/query7-aggregation', async (req, res) => {
     const outputTable = await appService.countDrivers();
     if (outputTable.length >= 0) {
         res.json({ 
             success: true,  
-            count: outputTable
+            data: outputTable
         });
     } else {
         res.status(500).json({ 
             success: false, 
-            count: outputTable
+            data: []
         });
     }
 });
