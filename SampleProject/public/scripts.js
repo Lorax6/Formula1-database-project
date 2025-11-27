@@ -155,7 +155,7 @@ async function executeUpdateQuery() {
     if (data.success) {
         msg.textContent = "Driver updated successfully!";
         msg.style.color = "green";
-        loadDriversTable();
+        fetchAndDisplayDrivers();
     } else {
         msg.textContent = "Update failed.";
         msg.style.color = "red";
@@ -188,7 +188,7 @@ async function executeDeleteQuery() {
     if (data.success) {
         msg.textContent = "Driver deleted successfully!";
         msg.style.color = "green";
-        loadDriversTable();
+        fetchAndDisplayDrivers();
     } else {
         msg.textContent = "Delete failed.";
         msg.style.color = "red";
@@ -236,62 +236,6 @@ window.onload = function() {
 };
 
 
-// Helper function to display results in the main table
-// function displayResultsInMainTable(data, headers) {
-//     const resultsTable = document.getElementById('resultsTable');
-    
-//     if (!data || data.length === 0) {
-//         resultsTable.innerHTML = '<p>No results found</p>';
-//         return;
-//     }
-
-//     let html = '<table border="1" style="border-collapse: collapse; width: 100%; margin-top: 10px;"><thead><tr>';
-    
-//     // Create headers
-//     headers.forEach(header => {
-//         html += `<th style="padding: 8px; background-color: #f2f2f2;">${header}</th>`;
-//     });
-//     html += '</tr></thead><tbody>';
-
-//     // Create rows
-//     data.forEach(row => {
-//         html += '<tr>';
-//         if (Array.isArray(row)) {
-//             row.forEach(cell => {
-//                 html += `<td style="padding: 8px;">${cell !== null ? cell : 'N/A'}</td>`;
-//             });
-//         } else {
-//             headers.forEach(header => {
-//                 const value = row[header] !== undefined ? row[header] : 
-//                              row[header.toLowerCase()] !== undefined ? row[header.toLowerCase()] : 'N/A';
-//                 html += `<td style="padding: 8px;">${value !== null ? value : 'N/A'}</td>`;
-//             });
-//         }
-//         html += '</tr>';
-//     });
-
-//     html += '</tbody></table>';
-//     resultsTable.innerHTML = html;
-// }
-
-//  to fetch all drivers and display in main table
-// async function fetchAllDrivers() {
-//     const response = await fetch('/select-Drivers', {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify({ 
-//             attributes: ['DriverName', 'TeamName' ,'ExperienceYears', 'StartDate', 'EndDate', 'TeamName'] 
-//         })
-//     });
-
-//     const responseData = await response.json();
-    
-//     if (responseData.success) {
-//         displayResultsInMainTable(responseData.data,['DriverName', 'TeamName' ,'ExperienceYears', 'StartDate', 'EndDate', 'TeamName']);
-//     } else {
-//         document.getElementById('resultsTable').innerHTML = '<p>Error loading data</p>';
-//     }
-// }
 
 function fetchTableData() {
     fetchAndDisplayDrivers();
