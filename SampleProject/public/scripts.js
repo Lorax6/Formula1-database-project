@@ -39,28 +39,29 @@ async function checkDbConnection() {
 
 //fetches data from the demotable and displays it
 async function fetchAndDisplayDrivers() {
+   
     const tableElement = document.getElementById('demotable');
     const tableBody = tableElement.querySelector('tbody');
 
-    const response = await fetch('/demotable', {
+    const response = await fetch('/select-all-drivers', {
         method: 'GET'
     });
 
     const responseData = await response.json();
-    const demotableContent = responseData.data;
+    const drivers = responseData.data;
 
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
+    // clear previous table
+    tableBody.innerHTML = '';
 
-    demotableContent.forEach(user => {
+    // fill rows
+    drivers.forEach(driver => {
         const row = tableBody.insertRow();
-        user.forEach((field, index) => {
+        driver.forEach((field, index) => {
             const cell = row.insertCell(index);
             cell.textContent = field;
         });
     });
+
 }
 // Initializes the database by executing setup.sql
 async function setupDatabase() {
@@ -118,7 +119,7 @@ async function executeInsertQuery() {
         const data = await response.json();
         if (data.success) {
             alert("Driver inserted successfully!");
-            fetchTableData();
+            fetchAndDisplayDrivers();
         } else {
             alert("Failed to insert driver.");
         }
@@ -295,3 +296,8 @@ window.onload = function() {
 function fetchTableData() {
     fetchAndDisplayDrivers();
 }
+
+window.onload = () => {
+    fetchAndDisplayDrivers();
+};
+
