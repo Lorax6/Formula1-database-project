@@ -161,6 +161,66 @@
             </table>
         </div>
 
+        <div class="action-card projection-employees">
+            <h2>Projection</h2>
+
+            <p>Select attributes to display:</p>
+            
+            <div class="checkbox-group">
+                <form action="#">
+                    <label><input type="checkbox" class="proj-attr" value="EmployeeID"> EmployeeID</label>
+                    <label><input type="checkbox" class="proj-attr" value="Name"> Name</label>
+                    <label><input type="checkbox" class="proj-attr" value="Dept"> Dept</label>
+                    <label><input type="checkbox" class="proj-attr" value="Pay"> Pay</label>
+                    <label><input type="checkbox" class="proj-attr" value="StartDate"> Start Date</label>
+                    <label><input type="checkbox" class="proj-attr" value="EndDate"> End Date</label>
+                    <label><input type="checkbox" class="proj-attr" value="TeamName"> Team</label>
+                </form>
+            </div>
+            <br>
+            <button onclick="executeQuery5()">Show Employees</button>
+        </div>
+
+        <table id="projectionTable" border="1" style="display:none; margin-top:10px;">
+            <thead></thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="action-card join-driver">
+            <h2>Driver Race History (Join)</h2>
+            
+            <input type="text" id="joinDriverName" placeholder="Driver Name" />
+            <button onclick="executeQuery6()">Show Race History</button>
+        </div>
+
+        <table id="joinTable" border="1" style="display:none; margin-top:10px;">
+                <thead>
+                    <tr>
+                        <th>Driver Name</th>
+                        <th>Race Name</th>
+                        <th>Race Date</th>
+                        <th>Race Type</th>
+                        <th>Track Name</th>
+                        <th>Total Race Time</th>
+                        <th>Fastest Lap Time</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+        </table>
+
+        <div class="action-card aggregation-groupby">
+            <h2>Number of Drivers per Team</h2>
+            <button onclick="executeQuery7()">Count Drivers</button>
+        </div>
+        <table id="groupByTable" border="1" style="display:none; margin-top:10px;">
+            <thead>
+                <tr>
+                    <th>Team Name</th>
+                    <th>Number of Drivers</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     </div>
     <br><hr><br>
 
