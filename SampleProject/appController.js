@@ -71,6 +71,16 @@ router.post("/query4-select", async (req, res) => {
     }
 });
 
+// Query 4: part 2 SELECT drivers
+router.post("/select-Drivers", async (req,res) => {
+    const result = await appService.selectDrivers(params);
+    if (result.success) {
+        res.json( { success: true, data: result.data});
+    } else {
+        res.status(500).json({ success:false, message: result.message});
+    }
+})
+
 // Query 5: PROJECTION
 router.post("/query5-projection", async (req, res) => {
     const result = await appService.query5Projection(req.body);

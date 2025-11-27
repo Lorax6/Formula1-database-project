@@ -148,15 +148,15 @@ button {
 }
 
 button:hover {
-    background-color: rgb(22, 87, 207);
+    background-color: rgba(11, 11, 12, 1);
 }
 
 button:active {
-    background-color: rgb(12, 67, 187);
+    background-color: rgba(9, 9, 9, 1);
 }
 
 /* INPUT STYLES */
-input, textarea {
+input, select, textarea {
     width: 100%;
     padding: 10px 15px;
     font-size: 16px;
@@ -171,13 +171,6 @@ input, textarea {
 input::placeholder, textarea::placeholder {
     color: #aaa;
 }
-
-/* OTHER STYLES */
-.loading-gif {
-    height: 1em;
-    vertical-align: middle;
-}
-
 
 .action-card {
     background-color: #fff;

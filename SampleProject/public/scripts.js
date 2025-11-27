@@ -36,6 +36,32 @@ async function checkDbConnection() {
     });
 }
 
+
+//fetches data from the demotable and displays it
+async function fetchAndDisplayDrivers() {
+    const tableElement = document.getElementById('demotable');
+    const tableBody = tableElement.querySelector('tbody');
+
+    const response = await fetch('/demotable', {
+        method: 'GET'
+    });
+
+    const responseData = await response.json();
+    const demotableContent = responseData.data;
+
+    // Always clear old, already fetched data before new fetching process.
+    if (tableBody) {
+        tableBody.innerHTML = '';
+    }
+
+    demotableContent.forEach(user => {
+        const row = tableBody.insertRow();
+        user.forEach((field, index) => {
+            const cell = row.insertCell(index);
+            cell.textContent = field;
+        });
+    });
+}
 // Initializes the database by executing setup.sql
 async function setupDatabase() {
     const messageElement = document.getElementById('setupResultMsg');
@@ -50,6 +76,7 @@ async function setupDatabase() {
         if (responseData.success) {
             messageElement.textContent = 'Database initialized successfully!';
             messageElement.style.color = 'green';
+            document.getElementById('resultsTable').innerHTML = '<p>Database initialized. Perform an operation to see results.</p>';
         } else {
             messageElement.textContent = 'Database initialization failed: ' + (responseData.message || 'Unknown error');
             messageElement.style.color = 'red';
@@ -91,6 +118,7 @@ async function executeInsertQuery() {
         const data = await response.json();
         if (data.success) {
             alert("Driver inserted successfully!");
+            fetchTableData();
         } else {
             alert("Failed to insert driver.");
         }
@@ -207,8 +235,63 @@ window.onload = function() {
 };
 
 
-// General function to refresh the displayed table data. 
-// You can invoke this after any table-modifying operation to keep consistency.
+// Helper function to display results in the main table
+// function displayResultsInMainTable(data, headers) {
+//     const resultsTable = document.getElementById('resultsTable');
+    
+//     if (!data || data.length === 0) {
+//         resultsTable.innerHTML = '<p>No results found</p>';
+//         return;
+//     }
+
+//     let html = '<table border="1" style="border-collapse: collapse; width: 100%; margin-top: 10px;"><thead><tr>';
+    
+//     // Create headers
+//     headers.forEach(header => {
+//         html += `<th style="padding: 8px; background-color: #f2f2f2;">${header}</th>`;
+//     });
+//     html += '</tr></thead><tbody>';
+
+//     // Create rows
+//     data.forEach(row => {
+//         html += '<tr>';
+//         if (Array.isArray(row)) {
+//             row.forEach(cell => {
+//                 html += `<td style="padding: 8px;">${cell !== null ? cell : 'N/A'}</td>`;
+//             });
+//         } else {
+//             headers.forEach(header => {
+//                 const value = row[header] !== undefined ? row[header] : 
+//                              row[header.toLowerCase()] !== undefined ? row[header.toLowerCase()] : 'N/A';
+//                 html += `<td style="padding: 8px;">${value !== null ? value : 'N/A'}</td>`;
+//             });
+//         }
+//         html += '</tr>';
+//     });
+
+//     html += '</tbody></table>';
+//     resultsTable.innerHTML = html;
+// }
+
+//  to fetch all drivers and display in main table
+// async function fetchAllDrivers() {
+//     const response = await fetch('/select-Drivers', {
+//         method: 'POST',
+//         headers: { 'Content-Type': 'application/json' },
+//         body: JSON.stringify({ 
+//             attributes: ['DriverName', 'TeamName' ,'ExperienceYears', 'StartDate', 'EndDate', 'TeamName'] 
+//         })
+//     });
+
+//     const responseData = await response.json();
+    
+//     if (responseData.success) {
+//         displayResultsInMainTable(responseData.data,['DriverName', 'TeamName' ,'ExperienceYears', 'StartDate', 'EndDate', 'TeamName']);
+//     } else {
+//         document.getElementById('resultsTable').innerHTML = '<p>Error loading data</p>';
+//     }
+// }
+
 function fetchTableData() {
-    fetchAndDisplayUsers();
+    fetchAndDisplayDrivers();
 }

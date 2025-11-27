@@ -30,12 +30,50 @@
     <button class="init-btn" id="setupDbBtn">Initialize Database</button> <br>
     <div id="setupResultMsg"></div>
 
+    <!-- <br><hr><br>
+        <Results Table Display 
+        <h2>Database Results</h2>
+        <div id="resultsTable">
+            <p>No data to display. Perform an operation to see results.</p>
+        </div>
+    <br><hr><br> -->
+
+     <br><hr><br> <!-- ========================================================================= -->
+
+    <!-- Show 'Demotable'. 
+        Data will be fetched and inserted here dynamically using JavaScript. -->
+    <h2>Show Demotable</h2>
+    <table id="demotable" border="1">
+        <thead>
+            <tr>
+                <!--Table head, need to be adjusted accordingly to align with your own.-->
+                <th>Name</th>
+                <th>ExperienceYears</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <br><hr><br>
     <div class="cards">
         <div class="action-card insert-driver">
             <h2>Insert Driver</h2>
             <input type="text" id="driverName" placeholder="Driver Name (mandatory)" required/>
 
-            <input type="text" id="team" placeholder="Team Name (mandatory)" required/>
+            <select id="team" placeholder="Team Name (mandatory)" required> 
+                <option value="" disabled selected>Select Team</option>
+                <option value="McLaren">McLaren</option>
+                <option value="Mercedes">Mercedes</option>
+                <option value="Red Bull">Red Bull</option>
+                <option value="Ferrari">Ferrari</option>
+                <option value="Williams">Williams</option>
+                <option value="Racing Bulls">Racing Bulls</option>
+                <option value="Haas">Haas</option> 
+                <option value="Aston Martin">Aston Martin</option>
+                <option value="Kick Sauber">Kick Sauber</option>
+                <option value="Alpine">Alpine</option>
+            </select>
 
             <input type="number" id="expYears" placeholder="Experience Years (optional)"/>
 
@@ -70,6 +108,7 @@
             <input type="number" id="deleteId" placeholder="Driver ID (optional)">
             <input type="text" id="deleteName" placeholder="Driver Name (optional)">
             <input type="text" id="deleteTeam" placeholder="Team Name (optional)">
+
 
             <input type="number" id="deleteExp" placeholder="Experience Years (optional)">
 

@@ -11,7 +11,7 @@ const dbConfig = {
     poolMin: 1,
     poolMax: 3,
     poolIncrement: 1,
-    poolTimeout: 60
+    poolTimeout: 180
 };
 
 // Initialize connection pool
@@ -215,7 +215,13 @@ async function insertDrivers3(exp, startdate, enddate, datetype, team, name) {
 
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            'INSERT INTO Drivers3 (ExperienceYears, StartDate, EndDate, TeamName, DriverName) VALUES (:exp, TO_DATE(:startdate, :datetype), TO_DATE(:enddate, :datetype), :team, :name)',
+            `INSERT INTO Drivers3 (ExperienceYears, StartDate, EndDate, TeamName, DriverName) 
+              VALUES (
+                :exp, 
+                TO_DATE(:startdate, :datetype), 
+                TO_DATE(:enddate, :datetype), 
+                :team, 
+                :name)`,
             [exp, startdate, datetype, enddate, datetype, team, name],
             { autoCommit: true }
         );
