@@ -688,6 +688,19 @@ async function query10Division() {
     }).catch(err => ({ success: false, message: err.message, data: [] }));
 }
 
+// Select all drivers
+async function selectAllDrivers() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT d3.DriverID, d4.DriverName, d4.Nationality, d3.ExperienceYears, d3.StartDate, d3.EndDate, d3.TeamName
+             FROM Drivers3 d3
+             JOIN Drivers4 d4 ON d3.DriverName = d4.DriverName`
+        );
+        
+        return { success: true, data: result.rows };
+    }).catch(err => ({ success: false, message: err.message, data: [] }));
+}
+
 module.exports = {
     testOracleConnection,
     initializeDatabase,
@@ -703,5 +716,6 @@ module.exports = {
     countDrivers,
     avgSponsorSalary,
     query9NestedAgg,
-    query10Division
+    query10Division,
+    selectAllDrivers
 };
