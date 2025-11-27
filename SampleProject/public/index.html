@@ -221,6 +221,38 @@
             </thead>
             <tbody></tbody>
         </table>
+
+        <div class="action-card aggregation-having">
+            <h2>Average Salary for Teams with Sponsor > 5M</h2>
+            <button onclick="executeQuery8()">Show Average Salary</button>
+        </div>
+
+        <table id="avgSponsorTable" border="1" style="display:none; margin-top:10px;">
+            <thead>
+                <tr>
+                    <th>Team Name</th>
+                    <th>Avg Salary</th>
+                    <th>Avg Sponsor Funding</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div class="action-card nested-aggregation">
+            <h2>Teams with Above-Average Sponsors</h2>
+            <button onclick="executeQuery9()">Show Nested Aggregation</button>
+        </div>
+
+        <table id="nestedAggTable" border="1" style="display:none; margin-top:10px;">
+            <thead>
+                <tr>
+                    <th>Team Name</th>
+                    <th>Total Funding</th>
+                    <th>Number of Sponsors</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
     </div>
     <br><hr><br>
 
