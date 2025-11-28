@@ -27,7 +27,7 @@
     // Initialize Database Section  -->
     <h2>Initialize Database</h2>
     <p>Click the button below to create all F1 database tables and populate them with sample data from setup.sql</p>
-    <button class="init-btn" id="setupDbBtn" onclick=setupDatabase()>Initialize Database</button> <br>
+    <button class="init-btn" id="setupDbBtn">Initialize Database</button> <br>
     <div id="setupResultMsg"></div>
 
     <!-- <br><hr><br>
@@ -43,7 +43,7 @@
     <!-- Show 'Demotable'. 
         Data will be fetched and inserted here dynamically using JavaScript. -->
     <h2>Show Demotable</h2>
-   <table id="demotable" border="1">
+    <table id="demotable" border="1">
         <thead>
             <tr>
                 <th>ID</th>
@@ -57,7 +57,6 @@
         </thead>
         <tbody></tbody>
     </table>
-
 
     <br><hr><br>
     <div class="cards">
@@ -101,7 +100,7 @@
             <input type="text" id="updateStartDate" placeholder="New Start Date MM-DD-YYYY (optional)">
 
             <input type="text" id="updateEndDate" placeholder="New End Date MM-DD-YYYY (optional)">
-            <!-- <input type="text" id="updateDatetype" placeholder="Date Type MM-DD-YYYY (optional)"> -->
+            <input type="text" id="updateDatetype" placeholder="Date Type MM-DD-YYYY (optional)">
 
             <button id="updateBtn" onclick="executeUpdateQuery()">Update</button>
         </div>
@@ -119,10 +118,10 @@
             <input type="text" id="deleteStartDate" placeholder="Start Date MM-DD-YYYY (optional)">
             <input type="text" id="deleteEndDate" placeholder="End Date MM-DD-YYYY (optional)">
 
-            <!-- <input type="text" id="deleteDatetype" placeholder="Date Type MM-DD-YYYY (optional)"> -->
+            <input type="text" id="deleteDatetype" placeholder="Date Type MM-DD-YYYY (optional)">
 
-            <button id="deleteBtn" onclick="deleteDriverById()">Delete</button>
-            <p id="deleteMessage"></p>
+            <button id="deleteBtn" onclick="executeDeleteQuery()">Delete</button>
+            <!-- <p id="deleteMessage"></p> -->
         </div>
 
         <div class="action-card query-employees">
@@ -130,10 +129,10 @@
 
             <input type="text" id="employeeName" placeholder="Employee Name (optional)"/>
 
-           
+
             <input type="text" id="employeeDept" placeholder="Department (optional)"/>
             <input type="text" id="employeeTeam" placeholder="Team Name (optional)"/>
-            
+
             <label for="employeeOperator">Combine conditions with:</label>
             <select id="employeeOperator">
                 <option value="AND" selected>AND</option>
@@ -165,7 +164,7 @@
             <h2>Projection</h2>
 
             <p>Select attributes to display:</p>
-            
+
             <div class="checkbox-group">
                 <form action="#">
                     <label><input type="checkbox" class="proj-attr" value="EmployeeID"> EmployeeID</label>
@@ -188,7 +187,7 @@
 
         <div class="action-card join-driver">
             <h2>Driver Race History (Join)</h2>
-            
+
             <input type="text" id="joinDriverName" placeholder="Driver Name" />
             <button onclick="executeQuery6()">Show Race History</button>
         </div>
@@ -251,6 +250,8 @@
                 </tr>
             </thead>
             <tbody></tbody>
+        </table>
+
         </table>
         <div class="action-card division-query">
             <h2>Find all Drivers in ALL Races (Division)</h2>

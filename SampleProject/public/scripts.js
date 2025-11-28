@@ -36,10 +36,8 @@ async function checkDbConnection() {
     });
 }
 
-
 //fetches data from the demotable and displays it
 async function fetchAndDisplayDrivers() {
-   
     const tableElement = document.getElementById('demotable');
     const tableBody = tableElement.querySelector('tbody');
 
@@ -48,21 +46,21 @@ async function fetchAndDisplayDrivers() {
     });
 
     const responseData = await response.json();
-    const drivers = responseData.data;
+    const demotableContent = responseData.data;
 
-    // clear previous table
-    tableBody.innerHTML = '';
+    // Always clear old, already fetched data before new fetching process.
+    if (tableBody) {
+        tableBody.innerHTML = '';
+    }
 
-    // fill rows
-    drivers.forEach(driver => {
+    demotableContent.forEach(user => {
         const row = tableBody.insertRow();
-        driver.forEach((field, index) => {
+        user.forEach((field, index) => {
             const cell = row.insertCell(index);
             cell.textContent = field;
         });
     });
 }
-
 
 async function fetchAndDisplayEmployees() {
     const name = document.getElementById("employeeName").value;
@@ -86,7 +84,7 @@ async function fetchAndDisplayEmployees() {
         tbody.innerHTML = '';
 
         if (result.success && result.data.length > 0) {
-        
+
             table.style.display = "table";
             alert("Employee found!"); 
 
@@ -123,7 +121,7 @@ async function setupDatabase() {
         if (responseData.success) {
             messageElement.textContent = 'Database initialized successfully!';
             messageElement.style.color = 'green';
-            document.getElementById('resultsTable').innerHTML = '<p>Database initialized. Perform an operation to see results.</p>';
+            fetchAndDisplayDrivers();
         } else {
             messageElement.textContent = 'Database initialization failed: ' + (responseData.message || 'Unknown error');
             messageElement.style.color = 'red';
@@ -197,46 +195,45 @@ async function executeUpdateQuery() {
     });
 
     const data = await response.json();
-   // const msg = document.getElementById('updateMessage');
+    const msg = document.getElementById('updateMessage');
     if (data.success) {
-        alert("Driver updated successfully!");
-        fetchAndDisplayDrivers();
-    } else {
-        // msg.textContent = 
-        alert("Update failed.");
-        // msg.style.color = "red";
-    }
+            alert("Driver updated successfully!");
+            fetchAndDisplayDrivers();
+        } else {
+            alert("Failed to update driver.");
+        }
 }
 
 // Query 3: DELETE
-async function deleteDriverById() {
+async function executeDeleteQuery() {
+    console.log("Inside deletquery");
     const id = document.getElementById('deleteId').value;
-   // const messageElement = document.getElementById('deleteMessage');
 
-    try {
-        const response = await fetch('/delete-driver', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id })
-        });
+    const name = document.getElementById('deleteName').value;
+    const team = document.getElementById('deleteTeam').value;
 
-        const data = await response.json();
+    const exp = document.getElementById('deleteExp').value;
 
-        if (data.success) {
+    const startDate = document.getElementById('deleteStartDate').value;
+    const endDate = document.getElementById('deleteEndDate').value;
+
+    const datetype = document.getElementById('deleteDatetype').value || 'MM-DD-YYYY';
+
+    const response = await fetch('/delete-vals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name, team, exp, startDate, endDate, datetype })
+    });
+
+    const data = await response.json();
+    const msg = document.getElementById('deleteMessage');
+    if (data.success) {
             alert("Driver deleted successfully!");
-            messageElement.style.color = "green";
             fetchAndDisplayDrivers();
         } else {
-            alert("Delete failed.");
-            messageElement.style.color = "red";
+            alert("Failed to delete driver.");
         }
-    } catch (error) {
-        messageElement.textContent = "Error: " + error.message;
-        messageElement.style.color = "red";
-    }
- 
 }
-
 
 //QUERY 5 : SELECT
 async function executeQuery4() {
@@ -278,8 +275,6 @@ async function executeQuery4() {
     }
 }
 
-
-// Query 5: PROJECTION
 async function executeQuery5() {
     const checkboxes = document.querySelectorAll(".proj-attr:checked");
     const selectedAttrs = Array.from(checkboxes).map(cb => cb.value);
@@ -334,7 +329,6 @@ async function executeQuery5() {
         alert("Error fetching projection data: " + err.message);
     }
 }
-
 
 // Query 6: JOIN
 async function executeQuery6() {
@@ -397,7 +391,7 @@ async function executeQuery7() {
 
             result.data.forEach(rowData => {
                 const row = tbody.insertRow();
-                
+
                 // rowData[1] is TeamName, rowData[0] is Count(DriverID)
                 const cellTeam = row.insertCell(0);
                 cellTeam.textContent = rowData[1];
@@ -433,7 +427,7 @@ async function executeQuery8() {
         if (result.success && result.data.length > 0) {
             table.style.display = "table";
 
-            //  rows = [avgPay, avgFund, teamName]
+            // Assuming result.data rows are: [avgPay, avgFund, teamName]
             result.data.forEach(rowData => {
                 const row = tbody.insertRow();
 
@@ -441,10 +435,10 @@ async function executeQuery8() {
                 cellTeam.textContent = rowData[2]; // TeamName
 
                 const cellAvgPay = row.insertCell(1);
-                cellAvgPay.textContent = rowData[0]; // avgpay
+                cellAvgPay.textContent = rowData[0]; // Avg(Pay)
 
                 const cellAvgFund = row.insertCell(2);
-                cellAvgFund.textContent = rowData[1]; // avg func
+                cellAvgFund.textContent = rowData[1]; // Avg(Fund.Amount)
             });
         } else {
             table.style.display = "table";
@@ -533,14 +527,8 @@ window.onload = function() {
 };
 
 
+// General function to refresh the displayed table data. 
+// You can invoke this after any table-modifying operation to keep consistency.
 function fetchTableData() {
-    fetchAndDisplayDrivers();
+    fetchAndDisplayUsers();
 }
-
-window.onload = () => {
-    checkDbConnection();
-    document.getElementById("setupDbBtn").addEventListener("click", setupDatabase);
-    //fetchAndDisplayDrivers();
-};
-
-

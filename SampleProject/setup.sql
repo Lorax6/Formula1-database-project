@@ -976,6 +976,12 @@ INSERT INTO Race1 (RaceName, RaceDate, TrackName, RaceType) VALUES
 INSERT INTO Race1 (RaceName, RaceDate, TrackName, RaceType) VALUES
 ('Italian Grand Prix', TO_DATE('07-SEP-2025', 'DD-MON-YYYY'), 'Autodromo Nazionale Monza', 'Grand Prix');
 
+INSERT INTO Race1 (RaceName, RaceDate, TrackName, RaceType) VALUES
+('Monaco Sprint', TO_DATE('27-MAY-2025', 'DD-MON-YYYY'), 'Circuit de Monaco', 'Sprint Race');
+
+INSERT INTO Race1 (RaceName, RaceDate, TrackName, RaceType) VALUES
+('Pre-Season Test Silverstone', TO_DATE('01-JAN-2025', 'DD-MON-YYYY'), 'Silverstone Circuit', 'Pre-Season Testing');
+
 
 
 -- CompetesIn(DriverID, RaceName, RaceDate, TrackName, TotalRaceTime(s), FastestLapTime(s))
@@ -1004,5 +1010,30 @@ INSERT INTO CompetesIn
 VALUES
 (5, 'Australian Grand Prix', TO_DATE('16-MAR-2025', 'DD-MON-YYYY'), 'Albert Park Circuit', 7411.56, 94.71);
 
+-- Reserve driver 11 (Liam Lawson) competing in all race types for Division query
+INSERT INTO CompetesIn
+(DriverID, RaceName, RaceDate, TrackName, TotalRaceTime, FastestLapTime)
+VALUES
+(11, 'Monaco Grand Prix', TO_DATE('28-MAY-2025', 'DD-MON-YYYY'), 'Circuit de Monaco', 7100.50, 92.30);
+
+INSERT INTO CompetesIn
+(DriverID, RaceName, RaceDate, TrackName, TotalRaceTime, FastestLapTime)
+VALUES
+(11, 'Monaco Sprint', TO_DATE('27-MAY-2025', 'DD-MON-YYYY'), 'Circuit de Monaco', 1800.25, 91.50);
+
+INSERT INTO CompetesIn
+(DriverID, RaceName, RaceDate, TrackName, TotalRaceTime, FastestLapTime)
+VALUES
+(11, 'British Qualifiers', TO_DATE('02-FEB-2025', 'DD-MON-YYYY'), 'Silverstone Circuit', 7300.00, 94.00);
+
+INSERT INTO CompetesIn
+(DriverID, RaceName, RaceDate, TrackName, TotalRaceTime, FastestLapTime)
+VALUES
+(11, 'Belgium Practice Session', TO_DATE('30-MAR-2025', 'DD-MON-YYYY'), 'Circuit de Spa-Francorchamps', 5400.00, 105.20);
+
+INSERT INTO CompetesIn
+(DriverID, RaceName, RaceDate, TrackName, TotalRaceTime, FastestLapTime)
+VALUES
+(11, 'Pre-Season Test Silverstone', TO_DATE('01-JAN-2025', 'DD-MON-YYYY'), 'Silverstone Circuit', 3600.00, 96.80);
 
 

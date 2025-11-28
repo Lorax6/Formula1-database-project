@@ -11,7 +11,7 @@ const dbConfig = {
     poolMin: 1,
     poolMax: 3,
     poolIncrement: 1,
-    poolTimeout: 180
+    poolTimeout: 60
 };
 
 // Initialize connection pool
@@ -215,14 +215,13 @@ async function insertDrivers3(exp, startdate, enddate, datetype, team, name) {
 
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `INSERT INTO Drivers3 (ExperienceYears, StartDate, EndDate, TeamName, DriverName) 
+        `INSERT INTO Drivers3 (ExperienceYears, StartDate, EndDate, TeamName, DriverName) 
               VALUES (
                 :exp, 
                 TO_DATE(:startdate, :datetype), 
                 TO_DATE(:enddate, :datetype), 
                 :team, 
-                :name)`,
-            [exp, startdate, datetype, enddate, datetype, team, name],
+                :name)`,            [exp, startdate, datetype, enddate, datetype, team, name],
             { autoCommit: true }
         );
 
@@ -255,7 +254,7 @@ async function updateEnd(id, newEndDate, datetype) {
     return await withOracleDB(async (connection) => {
         await connection.execute(
             `UPDATE Drivers3 SET EndDate=TO_DATE(:newEndDate, :datetype) where DriverID=:id`,
-            { newEndDate, datetype, id},
+            [newEndDate, datetype, id],
             { autoCommit: true }
         );
 
@@ -425,11 +424,11 @@ async function updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate
 
 // Query 3: DELETE
 // delete all drivers with given id
-async function deleteById(id) {
+async function deleteID(id) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `DELETE FROM Drivers3 where DriverID=:id`,
-             [ id ],
+            [id],
             { autoCommit: true }
         );
 
@@ -477,7 +476,7 @@ async function deleteExp(exp) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `DELETE FROM Drivers3 where ExperienceYears=:exp`,
-            { exp },
+            [exp],
             { autoCommit: true }
         );
 
@@ -535,7 +534,7 @@ async function deleteVals(id, name, team, exp, startDate, endDate, datetype) {
         if (endDate != "" && endDate != null) {
             await deleteEnd(endDate, datetype);
         }
-        if (exp !="" || exp == null){
+        if (exp !="" || exp == 0){
             await deleteExp(id, exp);
         }
         if (team != "" && team != null){
@@ -715,7 +714,7 @@ module.exports = {
     insertDrivers4,
     insertDrivers3, 
     updateVals,
-    deleteById,
+    deleteVals,
     query4Select,
     query5Projection,
     query6Join,
