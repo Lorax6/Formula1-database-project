@@ -31,33 +31,47 @@ router.post("/insert-driver", async (req, res) => {
     await appService.insertTeam(team);
     await appService.insertDrivers2(exp);
     await appService.insertDrivers4(name, nation);
-    const insertResult = await appService.insertDrivers3(exp, startdate, enddate, datetype, team, name);
-    if (insertResult) {
-        res.json({ success: true });
-    } else {
-        res.status(500).json({ success: false });
+    try {
+        const insertResult = await appService.insertDrivers3(exp, startdate, enddate, datetype, team, name);
+        console.log(insertResult);
+        if (insertResult) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch(err) {
+        res.status(400).json({ success: false, message: err.message});
     }
+    
 });
 
 // Query 2: UPDATE
 router.post("/update-vals", async (req, res) => {
     const { id, newName, newTeam, newExp, newStartDate, newEndDate, datetype } = req.body;
-    const updateResult = await appService.updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate, datetype);
-    if (updateResult) {
-        res.json({ success: true });
-    } else {
-        res.status(500).json({ success: false });
+    try {
+        const updateResult = await appService.updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate, datetype);
+        if (updateResult) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch(err) {
+        res.status(400).json({ success: false, message: err.message});
     }
 });
 
 // Query 3: DELETE
 router.post("/delete-vals", async (req, res) => {
     const { id, name, team, exp, startDate, endDate, datetype } = req.body;
-    const updateResult = await appService.deleteVals(id, name, team, exp, startDate, endDate, datetype);
-    if (updateResult) {
-        res.json({ success: true });
-    } else {
-        res.status(500).json({ success: false });
+    try {
+        const updateResult = await appService.deleteVals(id, name, team, exp, startDate, endDate, datetype);
+        if (updateResult) {
+            res.json({ success: true });
+        } else {
+            res.status(500).json({ success: false });
+        }
+    } catch(err) {
+        res.status(400).json({ success: false, message: err.message});
     }
 });
 

@@ -143,6 +143,16 @@ async function executeInsertQuery() {
     const endDate = document.getElementById("endDate").value;
     const nationality = document.getElementById("nationality").value;
 
+    if (!driverName) {
+        alert('Error: Driver Name is mandatory for insert');
+        return;
+    }
+
+    if (!teamName) {
+        alert('Error: Team name is mandatory for insert');
+        return;
+    }
+
     const driverDetails = {
         name: driverName,
         team: teamName,
@@ -165,7 +175,7 @@ async function executeInsertQuery() {
             alert("Driver inserted successfully!");
             fetchAndDisplayDrivers();
         } else {
-            alert("Failed to insert driver.");
+            alert("Failed to insert driver. " + data.message);
         }
     } catch (err) {
         console.error(err);
@@ -195,12 +205,12 @@ async function executeUpdateQuery() {
     });
 
     const data = await response.json();
-    const msg = document.getElementById('updateMessage');
+    console.log("at scripts ", data.message);
     if (data.success) {
             alert("Driver updated successfully!");
             fetchAndDisplayDrivers();
         } else {
-            alert("Failed to update driver.");
+            alert("Failed to update driver. " + data.message);
         }
 }
 
@@ -231,7 +241,7 @@ async function executeDeleteQuery() {
             alert("Driver deleted successfully!");
             fetchAndDisplayDrivers();
         } else {
-            alert("Failed to delete driver.");
+            alert("Failed to delete driver. " + data.message);
         }
 }
 

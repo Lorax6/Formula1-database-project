@@ -221,14 +221,14 @@ async function insertDrivers3(exp, startdate, enddate, datetype, team, name) {
                 TO_DATE(:startdate, :datetype), 
                 TO_DATE(:enddate, :datetype), 
                 :team, 
-                :name)`,            [exp, startdate, datetype, enddate, datetype, team, name],
+                :name)`,            
+                [exp, startdate, datetype, enddate, datetype, team, name],
             { autoCommit: true }
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
     }).catch((err) => {
-        console.log("error inserting driver ", err);
-        return false;
+        throw new Error('Could not insert driver due to invalid input: ' + err.message);
     });
 }
 
@@ -244,23 +244,23 @@ async function updateStart(id, newStartDate, datetype) {
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-        }).catch(() => {
-            return false;
-        });
+    }).catch((err) => {
+        throw Error('Error updating start date: ' + err.message);
+    });
 }
 
 // update driver's enddate
 async function updateEnd(id, newEndDate, datetype) {
     return await withOracleDB(async (connection) => {
-        await connection.execute(
+        const result = await connection.execute(
             `UPDATE Drivers3 SET EndDate=TO_DATE(:newEndDate, :datetype) where DriverID=:id`,
             [newEndDate, datetype, id],
             { autoCommit: true }
         );
 
         return result.rowsAffected && result.rowsAffected;
-        }).catch(() => {
-            return false;
+        }).catch((err) => {
+            throw Error('Error updating end date: ' + err.message);
         });
 }
 
@@ -274,15 +274,16 @@ async function updateExp(id, newExp) {
     }
 
     return await withOracleDB(async (connection) => {
-        await connection.execute(
+        const result = await connection.execute(
             `UPDATE Drivers3 SET ExperienceYears=:newExp where DriverID=:id`,
             [newExp, id],
             { autoCommit: true }
         );
 
         return result.rowsAffected && result.rowsAffected;
-        }).catch(() => {
-            return false;
+        }).catch((err) => {
+            console.log(err);
+            throw Error('Error updating experience years: ' + err.message);
         });
 }
 
@@ -303,8 +304,8 @@ async function updateTeam(id, newTeam) {
         );
 
         return result.rowsAffected && result.rowsAffected > 0;
-        }).catch(() => {
-            return false;
+        }).catch((err) => {
+            throw Error('Error updating team name: ' + err.message);
         });
 }
 
@@ -348,12 +349,6 @@ async function updateName(id, newName) {
                     { autoCommit: true }
                 );
 
-                // // delete the old DriverName row
-                // await connection.execute(
-                //     `DELETE FROM Drivers4 WHERE DriverName=:oldName`,
-                //     [oldName],
-                //     { autoCommit: true }
-                // );
             } else {
                 // newName is not in use already and will need to be created
                 // find the current nationality
@@ -378,20 +373,14 @@ async function updateName(id, newName) {
                     { autoCommit: true }
                 );
 
-                // // delete the old DriverName row
-                // await connection.execute(
-                //     `DELETE FROM Drivers4 WHERE DriverName=:oldName`,
-                //     [oldName],
-                //     { autoCommit: true }
-                // );
+                
             }
         }
         
         
         return result.rowsAffected && result.rowsAffected;
         }).catch((err) => {
-            console.log("error updating name ", err);
-            return false;
+            throw Error('Error updating driver name: ' + err.message);
         });
 }
 
@@ -399,25 +388,24 @@ async function updateName(id, newName) {
 async function updateVals(id, newName, newTeam, newExp, newStartDate, newEndDate, datetype) {
     try {
         // check to ensure input is not null and update accordingly
+        if (newName != "" && newName != null) {
+            await updateName(id, newName);
+        }
+        if (newTeam != "" && newTeam != null){
+            await updateTeam(id, newTeam);
+        }
+        if (!(!newExp && newExp !== 0)){
+            await updateExp(id, newExp);
+        }
         if (newStartDate != "" && newStartDate != null) {
             await updateStart(id, newStartDate, datetype);
         }
         if (newEndDate != "" && newEndDate != null) {
             await updateEnd(id, newEndDate, datetype);
         }
-        if (newExp !="" || newExp == 0){
-            await updateExp(id, newExp);
-        }
-        if (newTeam != "" && newTeam != null){
-            await updateTeam(id, newTeam);
-        }
-        if (newName != "" && newName != null) {
-            await updateName(id, newName);
-        }
         return true;
     } catch(err) {
-        console.log("Error ", err);
-        return false;
+        throw err;
     }
 }
 
@@ -434,8 +422,7 @@ async function deleteID(id) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch((err) => {
-            console.log("error deleting exp ", err);
-            return false;
+            throw Error('Error deleting driver id: ' + err.message);
         });
 }
 
@@ -450,8 +437,7 @@ async function deleteStart(startdate, datetype) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch((err) => {
-            console.log("error deleting start", err);
-            return false;
+            throw Error('Error deleting drivers by start date: ' + err.message);
         });
 }
 
@@ -466,8 +452,7 @@ async function deleteEnd(enddate, datetype) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch((err) => {
-            console.log("error deleting end ", err);
-            return false;
+            throw Error('Error deleting drivers by end date: ' + err.message);
         });
 }
 
@@ -482,8 +467,7 @@ async function deleteExp(exp) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch((err) => {
-            console.log("error deleting exp ", err);
-            return false;
+            throw Error('Error deleting drivers by experience years: ' + err.message);
         });
 }
 
@@ -498,8 +482,7 @@ async function deleteTeam(team) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch((err) => {
-            console.log("error deleting team ", err);
-            return false;
+            throw Error('Error deleting drivers by team name: ' + err.message);
         });
 }
 
@@ -515,8 +498,7 @@ async function deleteName(name) {
 
         return result.rowsAffected && result.rowsAffected > 0;
         }).catch((err) => {
-            console.log("error deleting name ", err);
-            return false;
+            throw Error('Error deleting drivers by name: ' + err.message);
         });
 }
 
@@ -528,24 +510,24 @@ async function deleteVals(id, name, team, exp, startDate, endDate, datetype) {
         if (id != "" && id != null) {
             await deleteID(id);
         }
+        if (name != "" && name != null) {
+            await deleteName(name);
+        }
+        if (team != "" && team != null){
+            await deleteTeam(team);
+        }
+        if (!(!exp && exp !== 0)){
+            await deleteExp(exp);
+        }
         if (startDate != "" && startDate != null) {
             await deleteStart(startDate, datetype);
         }
         if (endDate != "" && endDate != null) {
             await deleteEnd(endDate, datetype);
         }
-        if (exp !="" || exp == 0){
-            await deleteExp(id, exp);
-        }
-        if (team != "" && team != null){
-            await deleteTeam(team);
-        }
-        if (name != "" && name != null) {
-            await deleteName(name);
-        }
         return true;
     } catch(err) {
-        return false;
+        throw err;
     }
 }
 
