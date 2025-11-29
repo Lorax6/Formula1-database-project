@@ -149,20 +149,18 @@
         </div>
 
         <div class="action-card projection-employees">
-            <h2>Projection</h2>
+            <h2>View Employee Details</h2>
 
             <p>Select attributes to display:</p>
 
             <div class="checkbox-group">
-                <form action="#">
-                    <label><input type="checkbox" class="proj-attr" value="EmployeeID"> EmployeeID</label>
-                    <label><input type="checkbox" class="proj-attr" value="Name"> Name</label>
-                    <label><input type="checkbox" class="proj-attr" value="Dept"> Dept</label>
-                    <label><input type="checkbox" class="proj-attr" value="Pay"> Pay</label>
-                    <label><input type="checkbox" class="proj-attr" value="StartDate"> Start Date</label>
-                    <label><input type="checkbox" class="proj-attr" value="EndDate"> End Date</label>
-                    <label><input type="checkbox" class="proj-attr" value="TeamName"> Team</label>
-                </form>
+                <label><input type="checkbox" class="proj-attr" value="EmployeeID"> EmployeeID</label>
+                <label><input type="checkbox" class="proj-attr" value="Name"> Name</label>
+                <label><input type="checkbox" class="proj-attr" value="Dept"> Dept</label>
+                <label><input type="checkbox" class="proj-attr" value="Pay"> Pay</label>
+                <label><input type="checkbox" class="proj-attr" value="StartDate"> Start Date</label>
+                <label><input type="checkbox" class="proj-attr" value="EndDate"> End Date</label>
+                <label><input type="checkbox" class="proj-attr" value="TeamName"> Team</label>
             </div>
             <br>
             <button onclick="executeQuery5()">Show Employees</button>
@@ -225,7 +223,7 @@
             <tbody></tbody>
         </table>
         <div class="action-card nested-aggregation">
-            <h2>Teams with Above-Average Sponsors</h2>
+            <h2>Teams with Above-Average Sponsorship Funding</h2>
             <button onclick="executeQuery9()">Show Nested Aggregation</button>
         </div>
 
@@ -242,7 +240,7 @@
 
         </table>
         <div class="action-card division-query">
-            <h2>Find all Drivers in ALL Races (Division)</h2>
+            <h2>ReserveDrivers who competed in ALL Race Types</h2>
             <button onclick="executeQuery10()">Show Drivers</button>
         </div>
 
@@ -250,6 +248,11 @@
             <thead>
                 <tr>
                     <th>Reserve Driver ID</th>
+                    <th>Practice Sessions</th>
+                    <th>Driver Name</th>
+                    <th>Nationality</th>
+                    <th>Experience Years</th>
+                    <th>Team Name</th>
                 </tr>
             </thead>
             <tbody></tbody>
