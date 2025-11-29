@@ -515,14 +515,17 @@ async function executeQuery10() {
 
             result.data.forEach(rowData => {
                 const row = tbody.insertRow();
-                const cell = row.insertCell(0);
-                cell.textContent = rowData[0];   // ReserveDriverID
+                const displayIndices = [0, 1, 2, 3, 4, 7];
+                displayIndices.forEach((index, cellIndex) => {
+                    const cell = row.insertCell(cellIndex);
+                    cell.textContent = rowData[index];
+                });
             });
         } else {
             table.style.display = "table";
             const row = tbody.insertRow();
             const cell = row.insertCell(0);
-            cell.colSpan = 1;
+            cell.colSpan = 6;
             cell.textContent = "No reserve drivers participated in ALL race types.";
         }
 

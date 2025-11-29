@@ -659,18 +659,24 @@ async function query9NestedAgg() {
 async function query10Division() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT DISTINCT rd.ReserveDriverID
+            `SELECT rd.ReserveDriverID, rd.PracticeSessionNum, d3.DriverName, d4.Nationality,
+                    d3.ExperienceYears, d3.StartDate, d3.EndDate, d3.TeamName
              FROM Reserve rd
-             JOIN CompetesIn c ON rd.ReserveDriverID = c.DriverID
-             JOIN Race1 r ON c.RaceName = r.RaceName AND c.RaceDate = r.RaceDate AND c.TrackName = r.TrackName
-             GROUP BY rd.ReserveDriverID
-             HAVING COUNT(DISTINCT r.RaceType) = (
-                 SELECT COUNT(DISTINCT RaceType)
-                 FROM Race2
+             JOIN Drivers3 d3 ON rd.ReserveDriverID = d3.DriverID
+             JOIN Drivers4 d4 ON d3.DriverName = d4.DriverName
+             WHERE rd.ReserveDriverID IN (
+                 SELECT c.DriverID
+                 FROM CompetesIn c
+                 JOIN Race1 r ON c.RaceName = r.RaceName AND c.RaceDate = r.RaceDate AND c.TrackName = r.TrackName
+                 GROUP BY c.DriverID
+                 HAVING COUNT(DISTINCT r.RaceType) = (
+                     SELECT COUNT(DISTINCT RaceType)
+                     FROM Race2
+                 )
              )
              ORDER BY rd.ReserveDriverID`
         );
-        
+
         return { success: true, data: result.rows };
     }).catch(err => ({ success: false, message: err.message, data: [] }));
 }
