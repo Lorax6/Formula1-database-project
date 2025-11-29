@@ -198,6 +198,16 @@ async function executeUpdateQuery() {
         return;
     }
 
+    const driversResponse = await fetch('/select-all-drivers'); 
+    const driversData = await driversResponse.json();
+    const drivers = driversData.data; 
+    const exists = drivers.some(driver => driver[0] == id); 
+
+    if (!exists) {
+        alert("Driver with this ID does not exist!");
+        return;
+    }
+
     const response = await fetch('/update-vals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -229,6 +239,21 @@ async function executeDeleteQuery() {
 
     const datetype = document.getElementById('deleteDatetype').value || 'MM-DD-YYYY';
 
+    if (!id) {
+        alert('Driver ID is mandatory for update');
+        return;
+    }
+
+    const driversResponse = await fetch('/select-all-drivers'); 
+    const driversData = await driversResponse.json();
+    const drivers = driversData.data; 
+    const exists = drivers.some(driver => driver[0] == id); 
+
+    if (!exists) {
+        alert("Driver with this ID does not exist!");
+        return;
+    }
+    
     const response = await fetch('/delete-vals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
